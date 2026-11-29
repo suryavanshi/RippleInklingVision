@@ -1,0 +1,31 @@
+{
+  "repo": "thinkingmachines/Inkling-2-Small",
+  "revision": "1df2d97d45210d94f781f42a6521392e5a539e46",
+  "parameters": 292041728,
+  "tensors": 420,
+  "dtype": "BF16",
+  "downloaded_weight_bytes": 584083456,
+  "downloaded_language_weights": false,
+  "source_shards": [
+    "model-00024-of-00024.safetensors"
+  ],
+  "source_block_sha256": "73767b3be7a2107021ec9fd2b72ce69e9e7c7d8b627b58b602299298a1c95d29",
+  "vision_sha256": "d0df59ba1f5dc905507b8f5c4b471603dec720783dd9140f041eb9aa58fbcd80",
+  "passed": true,
+  "strict_weight_load": true,
+  "feature_shapes": [
+    [
+      6,
+      4,
+      1024
+    ],
+    [
+      6,
+      4,
+      1024
+    ]
+  ],
+  "red_blue_feature_rms_difference": 0.06032188609242439,
+  "preprocessing": "native 20px patches, 2x2 merging; <=1024 tokens / 1280px; [-1,1] RGB with native -1 pixel padding",
+  "code_sha256": "9c258125316187e0224ac2eca4fd1ee363f7d90b1d125c081d54e3bb96058a63"
+}

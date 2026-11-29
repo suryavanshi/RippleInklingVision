@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env
+modal.md
+*.safetensors
+*.pt
+*.pth
+*.bin
+.private/
+lambda.env
+*.arrow
+*.parquet
+*.partial
+*.tar.gz

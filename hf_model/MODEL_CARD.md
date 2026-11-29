@@ -1,0 +1,157 @@
+---
+license: apache-2.0
+library_name: transformers
+pipeline_tag: image-text-to-text
+language:
+- en
+base_model:
+- ricursiveAI/Ripple-65B-Preview
+- thinkingmachines/Inkling-2-Small
+tags:
+- vision-language
+- custom_code
+- image-text-to-text
+- projector-alignment
+---
+
+# RippleInkling-65B
+
+Training code, evaluation scripts and run documentation:
+[suryavanshi/RippleInklingVision](https://github.com/suryavanshi/RippleInklingVision).
+
+RippleInkling-65B adds image input to Ripple-65B-Preview using the frozen
+Inkling-2 vision backbone and a trained **44,838,656-parameter projector**.
+This repository contains the complete language model, ViT, projector, image
+processor, tokenizer and Python implementation. Load with `trust_remote_code=True`.
+
+![RippleInkling-65B architecture](architecture.svg)
+
+## Architecture
+
+| Component | Specification | Training |
+|---|---|---|
+| Language decoder | Ripple-65B-Preview, nominal 65B parameters, hidden size 5120 | Frozen BF16 |
+| Vision backbone | Inkling-2 ViT, 292,041,728 parameters; 23 layers, 16 heads, width 1024 | Frozen BF16 |
+| Visual patches | Native 20×20 RGB patches; 2×2 spatial merging | Up to 1024 visual tokens |
+| Projector | LayerNorm(1024) → concatenate 4 patches → Linear(4096,4864) → GELU → Linear(4864,5120) | 44,838,656 parameters, FP32 master weights |
+
+CLS participates in vision attention and is removed before projection. The
+projected visual embeddings replace image placeholders in the language input.
+They are divided by Ripple's embedding scale before insertion, because its
+decoder applies the scale to all supplied input embeddings.
+
+The tokenizer, chat template and end-of-turn token come from Ripple. Only the
+vision backbone comes from Inkling-2; its language decoder and tokenizer are
+not part of this model. Video and audio input are not implemented.
+
+## Image processing
+
+Images retain their aspect ratio, with a 1280px maximum long side and a budget
+of at most 1024 visual tokens. Small images are not forced to that token count.
+The processor pads to 40px alignment, packs native 20px patches, and normalizes
+RGB with mean/std 0.5. It preserves the native -1 pixel padding sentinel before
+normalization and composites transparency onto the native 8px checkerboard.
+Use the included processor rather than preprocessing images separately.
+
+## Loading and generation
+
+```python
+import torch
+from PIL import Image
+from transformers import AutoModelForCausalLM, AutoProcessor
+
+repo = "suryavanshi/RippleInkling-65B"
+processor = AutoProcessor.from_pretrained(repo, trust_remote_code=True)
+model = AutoModelForCausalLM.from_pretrained(
+    repo, trust_remote_code=True, torch_dtype=torch.bfloat16,
+    device_map="balanced",
+    max_memory={i: int(torch.cuda.get_device_properties(i).total_memory * 0.80)
+                for i in range(torch.cuda.device_count())},
+).eval()
+messages = [{"role": "user", "content": [
+    {"type": "image", "image": Image.open("example.png")},
+    {"type": "text", "text": "What is shown in this image?"},
+]}]
+inputs = processor.apply_chat_template(
+    messages, tokenize=True, add_generation_prompt=True,
+    return_dict=True, return_tensors="pt",
+).to(model.get_input_embeddings().weight.device)
+with torch.inference_mode(), torch.autocast("cuda", dtype=torch.bfloat16):
+    output = model.generate(**inputs, max_new_tokens=256, do_sample=False)
+print(processor.batch_decode(
+    output[:, inputs["input_ids"].shape[1]:], skip_special_tokens=True
+)[0])
+```
+
+BF16 decoder weights alone exceed 120 GiB. One 80GB GPU cannot hold this model;
+use sufficient GPU memory across devices. The projector stays FP32 on loading.
+Calling `model.bfloat16()` would convert those saved master weights. CUDA
+autocast supplies mixed-precision compute. Generation supports caching, one
+beam, and one output sequence per prompt. Multi-image and text-only inputs are
+supported; batched generation uses left padding.
+
+## Training and data
+
+Projector-only supervised alignment uses 100,000 QAs from 54,047 distinct train
+images, plus 1,020 held-out QAs from 1,019 images. The 17 sources cover 12 task
+categories. Explicit training shards of DocVQA and InfographicVQA and filtered
+FineVision turns supply the data. FineVision visual dependency, image
+correspondence, relevance and formatting ratings must each be at least 4.
+Question/answer limits are 384/128 tokens. Image-level splitting, exact RGB
+deduplication and protected-evaluation exclusions are applied.
+
+| Source | Training QAs |
+|---|---:|
+{{DATA_SOURCES}}
+
+The recipe uses two epochs, nominal global batch 64, AdamW, peak learning rate
+5e-4, cosine decay, 3% warmup and gradient clipping at 1. Prompt, image and
+padding labels are masked. Loss projects only supervised causal answer
+positions into the vocabulary. The frozen decoder propagates input gradients
+to the projector; only the frozen ViT executes without autograd.
+
+Training resumes the intact step-700 alignment checkpoint on Lambda. FSDP
+shards the frozen language decoder across GPUs; DDP synchronizes the small
+projector. The preserved Adam moments and learning-rate schedule are restored.
+GPU count, data ordering and RNG differ across providers, so this is not a
+bitwise continuation. The total two-epoch schedule is 3,126 optimizer steps.
+
+Held-out answer loss at Lambda resume: **{{INITIAL_LOSS}}**. Final held-out
+answer loss: **{{FINAL_LOSS}}**. This is a mechanics/development metric and
+does not by itself establish visual accuracy.
+
+## Grounding evaluation
+
+The quick diagnostic contains 128 balanced POPE random cases and 96 synthetic
+color/count/spatial/OCR cases. It scores restricted next-token choices after
+an `Answer:` prefill. Each case uses the correct image, an opposite-answer
+wrong image, text only, and a random projector. Scores at a matched 448px cap
+and the 1024-token/1280px training budget are reported separately.
+
+| Input cap | Diagnostic | Condition | Correct | Accuracy |
+|---|---|---|---:|---:|
+{{EVALUATION_ROWS}}
+
+These are small diagnostic subsets, not official full benchmark scores or
+unrestricted generation/reasoning scores. Candidate probability mass, paired
+statistics, runtime and data provenance are in the included evaluation JSONs.
+Near-duplicate images and foundation-model pretraining overlap are unknown.
+Results do not establish broad document, OCR or natural-image generalization.
+
+## Reproducibility and licensing
+
+- Ripple checkpoint: `b172323ffd63e62de9ce1ba3830dfffe493c7671`.
+- Inkling backbone: `1df2d97d45210d94f781f42a6521392e5a539e46`.
+- FineVision: `3c380a731a3429c1d04693d6ec16d7e683def84c`.
+- DocVQA/InfographicVQA source: `539088ef8a8ada01ac8e2e6d4e372586748a265e`.
+- Backbone implementation: attributed NVIDIA NeMo AutoModel excerpt,
+  `451b5900477226a21c4a7461b29874a64b4fc293`.
+- Source repository: https://github.com/suryavanshi/RippleInklingVision.
+
+The base models and retained backbone implementation use Apache-2.0; upstream
+notices and license files are included. FineVision constituent datasets retain
+their individual licenses and restrictions. No training images are distributed
+in this model repository. Training reports and `EXPORT_COMPLETE.json` record
+the processor settings, source hashes, sharding configuration and saved
+projector checksum. The text-only probe and frozen-parameter sentinels must
+remain unchanged for this release to pass its publication checks.

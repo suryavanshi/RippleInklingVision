@@ -1,0 +1,265 @@
+{
+  "description": "Inkling-only source and text audit reports; no pretrained weights, images or credentials.",
+  "files": {
+    ".gitignore": {
+      "bytes": 133,
+      "sha256": "46dd51e10ddfd9ece4b34b670f67ecc8ac264f3a8426a0f3ec312917603fa4bd"
+    },
+    "README.md": {
+      "bytes": 8238,
+      "sha256": "e182ce54cdaaa7e9b20b10ece028d59ca5ee865afed329b54129c42bbfd16b8f"
+    },
+    "THIRD_PARTY_NOTICES.md": {
+      "bytes": 2187,
+      "sha256": "b19d210acec2dc3b4a63d1c8b6499c366aebf6d5affb1382d3a83b2131439d65"
+    },
+    "hf_model/APACHE-2.0.txt": {
+      "bytes": 11358,
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    "hf_model/MODEL_CARD.md": {
+      "bytes": 7363,
+      "sha256": "c4d11a14590da6aa986719f90ae15846c1eadda460a315e7f984eb7d3ba8653b"
+    },
+    "hf_model/README.md": {
+      "bytes": 1280,
+      "sha256": "a970cf37b86e19f0a206b51061273c6f21582aa46321b83c464124fa42848226"
+    },
+    "hf_model/__init__.py": {
+      "bytes": 72,
+      "sha256": "f16799d03d7cc3078c2849855756d56b2726b8b31f48c73fa8d6d4dc33656dcc"
+    },
+    "hf_model/architecture.svg": {
+      "bytes": 3217,
+      "sha256": "59892bda30a80ea78b5974d7a448d0adba933f998484038274e56044438a1d12"
+    },
+    "hf_model/configuration_ricursive.py": {
+      "bytes": 5238,
+      "sha256": "002cb3915be9685eb962d617623bec14d45b5d6b5d46e689fac98a3b38cb6cf6"
+    },
+    "hf_model/configuration_ripple_vision.py": {
+      "bytes": 2192,
+      "sha256": "066949caa29aa96657ec0dbad2297eea34d4f12df35a82f7c119c204831525a3"
+    },
+    "hf_model/image_processing_ripple_vision.py": {
+      "bytes": 4234,
+      "sha256": "e2e00d990d7aace9c135f3d439a83c69b49b55897a1fca1d988b25cb9a4ad33e"
+    },
+    "hf_model/inkling.py": {
+      "bytes": 2306,
+      "sha256": "0d3e437deb150d3fe3e61d2970d58c73181af629f78d2bb6fb1c7caf492feeeb"
+    },
+    "hf_model/inkling2_vision.py": {
+      "bytes": 10091,
+      "sha256": "eb57fd9ddeb5cd178f276382f7f2f15ceb5d0ad60d4877b3af465a282e10e43f"
+    },
+    "hf_model/modeling_ricursive.py": {
+      "bytes": 51348,
+      "sha256": "77161004d1a8d2493327e055c71e87de6ee560ed2ca255d6598bba266998ed9a"
+    },
+    "hf_model/modeling_ripple_vision.py": {
+      "bytes": 7402,
+      "sha256": "05e8d474fc25203775faef2ab2aa5beb31f044af0781a68bed4972ef37654059"
+    },
+    "hf_model/processing_ripple_vision.py": {
+      "bytes": 5923,
+      "sha256": "9b70e1330a4269c1a041641758cde83d226a888fcec7af3430dc99e2cc768618"
+    },
+    "hf_model/requirements.txt": {
+      "bytes": 124,
+      "sha256": "e883bd8b826640f92d731057f2d17dae57c6e98ec85e07973d479955c80f5fe3"
+    },
+    "lambda/bootstrap.sh": {
+      "bytes": 1439,
+      "sha256": "32861113f30b80427fdae63a5f99effd80295d03fa930b832de338c7e0d03818"
+    },
+    "lambda/requirements.txt": {
+      "bytes": 213,
+      "sha256": "320265222f0eb88f0908ebed643256087b5d8c532aaa6e96c59ae749c20a6d7f"
+    },
+    "lambda/run.sh": {
+      "bytes": 2512,
+      "sha256": "278d524fc1bef340d07d61d003de3339c916c7a89c4a366b7f3d496fb4aa0f2a"
+    },
+    "lambda_cloud.py": {
+      "bytes": 4363,
+      "sha256": "51fcadad496c5cb58960b7dd0884b888154f12505f96fe0b57a848923cea892e"
+    },
+    "lambda_deploy.py": {
+      "bytes": 3334,
+      "sha256": "950b121022725fef478aff55549d2c256ee6d72498a3365992c56730909a58fd"
+    },
+    "reports/diverse100k-data-manifest.json": {
+      "bytes": 5278,
+      "sha256": "219613ab3f7691edce2d40e7ff1f9c1263b1421de5529546327c2c9f70ae8926"
+    },
+    "reports/diverse100k-small-source-audit.json": {
+      "bytes": 1711,
+      "sha256": "7497422d0bd3ffc21d28e95b4fdd880c73da8341ddc6994668b7bf2da8cd4123"
+    },
+    "reports/inkling-only-cpu-tests.log": {
+      "bytes": 2829,
+      "sha256": "c7d359794b9d95d8f1f39c1beaef85478ebaa2c15fbd1d441b7e1ae383bf3748"
+    },
+    "reports/inkling100k-tower-validation.json": {
+      "bytes": 916,
+      "sha256": "97807e24839e169c5e313f756697d730c090e673f39a788f9187e1d66e850180"
+    },
+    "reports/lambda-capacity-last.json": {
+      "bytes": 896,
+      "sha256": "b500fe02e8af9235c79033c8b43aea22e6555d08824319285a88659f3f42ac06"
+    },
+    "reports/lambda-instance.json": {
+      "bytes": 616,
+      "sha256": "aa7b34174f16acacfcbc896e1c7f4158a0cd87e11cba834efe61c991ce5a148e"
+    },
+    "requirements-client.txt": {
+      "bytes": 77,
+      "sha256": "c11d2789f4e0024859e43c059fa085fbe722a7065186dd7c442f66e041c60b31"
+    },
+    "upstream/__init__.py": {
+      "bytes": 50,
+      "sha256": "146dcbea75ff77620409ffdacbaa8a630936ec46cea4698652d433b8acda1100"
+    },
+    "upstream/configuration_ricursive.py": {
+      "bytes": 5238,
+      "sha256": "002cb3915be9685eb962d617623bec14d45b5d6b5d46e689fac98a3b38cb6cf6"
+    },
+    "upstream/modeling_ricursive.py": {
+      "bytes": 51348,
+      "sha256": "77161004d1a8d2493327e055c71e87de6ee560ed2ca255d6598bba266998ed9a"
+    },
+    "vision_tools/__init__.py": {
+      "bytes": 37,
+      "sha256": "800ffd0434914d452403ef739e1a25828385443cad7f8ecae22a240dfce6f9fd"
+    },
+    "vision_tools/audit_diverse_sources.py": {
+      "bytes": 3322,
+      "sha256": "b4c3a91e71f7391e1f352f3e2c18868873d77e7702c7726561cf81acc463144b"
+    },
+    "vision_tools/auth.py": {
+      "bytes": 902,
+      "sha256": "9af0402668402dcc0823159c0ba39e3ad2429ee745ed30e8c020cbce57222394"
+    },
+    "vision_tools/backup_lambda.py": {
+      "bytes": 1086,
+      "sha256": "c874dde381dd63ddfb6a5bde274458aa6712a4d548204084bf2587473d62c724"
+    },
+    "vision_tools/data.py": {
+      "bytes": 3160,
+      "sha256": "3ee4685a97b3f335e4b82173849e19711f914f940af7d419f457873c76cb116b"
+    },
+    "vision_tools/diverse_recipe.py": {
+      "bytes": 2087,
+      "sha256": "8ee0bae9ac349eb69370c785425d4b277ab763dd8d92ad375f1e28ac33aacfdc"
+    },
+    "vision_tools/evaluate_grounding.py": {
+      "bytes": 12774,
+      "sha256": "6164ed184366e4106017a60011002dc09d2cafe6a694cd79735a772d5d3fe799"
+    },
+    "vision_tools/evaluation.py": {
+      "bytes": 3686,
+      "sha256": "da5add37fb1ae2e1afff213e7f1a1d1035ef3c5e175b3d9d4a8a01376cdecebd"
+    },
+    "vision_tools/export_hf.py": {
+      "bytes": 8512,
+      "sha256": "282aa89cf390f842514a045162845d4a42e20cfd124bfe4eaa7fea9de0bb222c"
+    },
+    "vision_tools/finalize_inkling.py": {
+      "bytes": 4372,
+      "sha256": "a103e1a68c0241bc6633776c33237c7b19819c53d815c32f2aae5192ba484031"
+    },
+    "vision_tools/infer_hf.py": {
+      "bytes": 1236,
+      "sha256": "62db4ee33334bfbe8e624ebf3525f5dc859300dfb109f26e58cb303d85926cd7"
+    },
+    "vision_tools/inkling.py": {
+      "bytes": 1840,
+      "sha256": "a4414f6710322a7099d4fa07dd075c93002f0a01be57a563fbe9bcff68451970"
+    },
+    "vision_tools/migrate_modal.py": {
+      "bytes": 4207,
+      "sha256": "d419f061f2cc736b68c094e00aa1d8286e02da12895f6839b828f75874c7155d"
+    },
+    "vision_tools/model.py": {
+      "bytes": 3492,
+      "sha256": "05a34b0550d3b7785a3c3479fef70a7fd7fc0c3e15304e540b0a106a12f2bc33"
+    },
+    "vision_tools/prepare.py": {
+      "bytes": 7439,
+      "sha256": "bf0e373956d50f14763c831f67416bd97c30fe9d85cb21dc8fae111e8e822b24"
+    },
+    "vision_tools/prepare_diverse.py": {
+      "bytes": 14431,
+      "sha256": "327e0ee3c786ed6eac41e2e0e1c2f904a0711e0f62dce82cc3368203992cd7a3"
+    },
+    "vision_tools/prepare_eval_suite.py": {
+      "bytes": 6523,
+      "sha256": "5ae89d5b2a62ea726d284f5e442b24ca63ac995acfabc52791ae6cea1e3621da"
+    },
+    "vision_tools/prepare_grounding.py": {
+      "bytes": 5057,
+      "sha256": "8714f46ee0f2836af691114935efd4b9d611c5c804ec2185fc781d23a55fc15c"
+    },
+    "vision_tools/prepare_inkling.py": {
+      "bytes": 4595,
+      "sha256": "1d7bbb6183ce0c3484cc263d6fef023d83fd4a6b87da5ef56e8224be74013df4"
+    },
+    "vision_tools/prepare_unseen.py": {
+      "bytes": 7032,
+      "sha256": "f689afa47db0d13b2990eb782ac86a83d4a82ec6b459719f283e64967759bd7a"
+    },
+    "vision_tools/publish_hf.py": {
+      "bytes": 4444,
+      "sha256": "f05c69dd749e042e46ac232750dcfa7258a3bb07fc016a4c39867d8bde8353d1"
+    },
+    "vision_tools/reference_protocol.py": {
+      "bytes": 3434,
+      "sha256": "6167b430ace21f4cf69b531aae0617ea4815ba92fbe455dded83899f96172f45"
+    },
+    "vision_tools/results.py": {
+      "bytes": 1414,
+      "sha256": "034950976813d535b86ffb7eba6bd8075339a0da8456c54aeb3339ea5840de47"
+    },
+    "vision_tools/sharded_inkling.py": {
+      "bytes": 3734,
+      "sha256": "b9c234fd2f04a212382fec316655a066ebde0f99229919a58897ebab318f9035"
+    },
+    "vision_tools/sync_hf_results.py": {
+      "bytes": 1344,
+      "sha256": "38f425074f4957555dac890a56b1abc721655140cffe172c47ff515744074125"
+    },
+    "vision_tools/test_diverse.py": {
+      "bytes": 3697,
+      "sha256": "b0353dbe1206b8f92ce8ebf636bca94f3cc3267752653367abd7d8d7d183be39"
+    },
+    "vision_tools/test_fsdp_gpu.py": {
+      "bytes": 3706,
+      "sha256": "65e048a42c96f0610f4ad5a8ee816650c90c31ff73113b4bcd195a6606d13ca2"
+    },
+    "vision_tools/test_hf.py": {
+      "bytes": 1525,
+      "sha256": "9df416160e565ea5ab65f7b94527041cabb48ddae11cce1e850b70d992cdf418"
+    },
+    "vision_tools/test_inkling.py": {
+      "bytes": 8386,
+      "sha256": "60666d574598dd2ffac272e65d4ca4d838d80c043cae2d5630396ee529ed8d19"
+    },
+    "vision_tools/test_publication.py": {
+      "bytes": 2594,
+      "sha256": "0425b7116ee78c8d75a7dd723593a7e982ba46e2a8ee5e969e21062f18339639"
+    },
+    "vision_tools/test_sharded.py": {
+      "bytes": 2889,
+      "sha256": "96ba90296b2aacc9a1f7479b9c9c88ef73959f4a7478767c10fcb79e50d4ac0c"
+    },
+    "vision_tools/train_inkling_sharded.py": {
+      "bytes": 14138,
+      "sha256": "762f0013932df6dbba946a7ee703c5d86227550c7d27923e093c46f5ed02d10f"
+    },
+    "vision_tools/training_common.py": {
+      "bytes": 1810,
+      "sha256": "678264ba56e70ad5296f1c9721e2108cf0cc235a48ca0d2dcfb1a5e973c81315"
+    }
+  }
+}

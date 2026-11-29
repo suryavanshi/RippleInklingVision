@@ -1,0 +1,2 @@
+# Storage migration client; no Modal compute jobs are launched.
+modal==1.4.3

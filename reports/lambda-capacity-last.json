@@ -1,0 +1,46 @@
+{
+  "checked_at": "2026-11-29T23:35:48.185820+00:00",
+  "instances": [],
+  "suitable_types": {
+    "gpu_1x_gh200": {
+      "hourly_usd": 2.59,
+      "regions": []
+    },
+    "gpu_8x_b200_sxm6": {
+      "hourly_usd": 61.52,
+      "regions": []
+    },
+    "gpu_2x_b200_sxm6": {
+      "hourly_usd": 15.78,
+      "regions": []
+    },
+    "gpu_1x_b200_sxm6": {
+      "hourly_usd": 7.99,
+      "regions": []
+    },
+    "gpu_8x_b200_1800gib_e": {
+      "hourly_usd": 61.52,
+      "regions": []
+    },
+    "gpu_8x_h100_sxm5": {
+      "hourly_usd": 36.72,
+      "regions": []
+    },
+    "gpu_4x_h100_sxm5": {
+      "hourly_usd": 18.76,
+      "regions": []
+    },
+    "gpu_2x_h100_sxm5": {
+      "hourly_usd": 9.58,
+      "regions": []
+    },
+    "gpu_1x_h100_sxm5": {
+      "hourly_usd": 4.89,
+      "regions": []
+    },
+    "gpu_1x_h100_pcie": {
+      "hourly_usd": 3.79,
+      "regions": []
+    }
+  }
+}

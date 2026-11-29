@@ -1,0 +1,14 @@
+{
+  "status": "launch_failed_or_unknown",
+  "request": {
+    "region_name": "us-south-3",
+    "instance_type_name": "gpu_4x_h100_sxm5",
+    "ssh_key_names": [
+      "mojo"
+    ],
+    "name": "ripple-inkling-h100-train"
+  },
+  "hourly_usd": 18.76,
+  "requested_at": "2026-11-29T23:17:53.384167+00:00",
+  "error": "Lambda HTTP 400: {\"error\": {\"code\":\"instance-operations/launch/insufficient-capacity\",\"message\":\"Not enough capacity to fulfill launch request.\",\"suggestion\":\"Choose an instance type with more availability, or try again later.\",\"request_id\":\"4d2f39e0-5c09-4c33-9f74-8c79f69b6274\"}}"
+}

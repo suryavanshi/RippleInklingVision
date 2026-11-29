@@ -1,0 +1,24 @@
+test_exact_parameter_budget (vision_tools.test_inkling.InklingTests.test_exact_parameter_budget) ... ok
+test_images_are_independent_and_merged_in_native_order (vision_tools.test_inkling.InklingTests.test_images_are_independent_and_merged_in_native_order) ... ok
+test_original_loss_parity_and_only_projector_gradients (vision_tools.test_inkling.InklingTests.test_original_loss_parity_and_only_projector_gradients) ... ok
+test_processor_grid_budget_and_native_padding (vision_tools.test_inkling.InklingTests.test_processor_grid_budget_and_native_padding) ... ok
+test_remote_code_processor_generation_and_fp32_projector (vision_tools.test_inkling.InklingTests.test_remote_code_processor_generation_and_fp32_projector) ... `torch_dtype` is deprecated! Use `dtype` instead!
+ok
+test_sharded_export_preserves_inkling_and_training_processor (vision_tools.test_inkling.InklingTests.test_sharded_export_preserves_inkling_and_training_processor) ... Loading checkpoint shards:   0%|          | 0/17 [00:00<?, ?it/s]Loading checkpoint shards: 100%|██████████| 17/17 [00:00<00:00, 2261.80it/s]
+ok
+test_human_answer_selection_and_empty_rejection (vision_tools.test_diverse.DiverseTests.test_human_answer_selection_and_empty_rejection) ... ok
+test_individual_turn_quality_and_missing_ratings (vision_tools.test_diverse.DiverseTests.test_individual_turn_quality_and_missing_ratings) ... ok
+test_only_explicit_source_train_files (vision_tools.test_diverse.DiverseTests.test_only_explicit_source_train_files) ... ok
+test_parallel_decode_preserves_order_and_repeated_image_hashes (vision_tools.test_diverse.DiverseTests.test_parallel_decode_preserves_order_and_repeated_image_hashes) ... ok
+test_recipe_is_capped_and_totals_100k (vision_tools.test_diverse.DiverseTests.test_recipe_is_capped_and_totals_100k) ... ok
+test_sequence_lengths_match_real_processor (vision_tools.test_diverse.DiverseTests.test_sequence_lengths_match_real_processor) ... ok
+test_rejects_changed_optimizer_parameter_order (vision_tools.test_sharded.ShardedResumeTests.test_rejects_changed_optimizer_parameter_order) ... ok
+test_restores_adam_moments_and_learning_rate (vision_tools.test_sharded.ShardedResumeTests.test_restores_adam_moments_and_learning_rate) ... ok
+test_incomplete_training_cannot_touch_hub (vision_tools.test_publication.PublicationTests.test_incomplete_training_cannot_touch_hub) ... ok
+test_model_card_contains_measured_scores_and_github_link (vision_tools.test_publication.PublicationTests.test_model_card_contains_measured_scores_and_github_link) ... ok
+test_readme_update_preserves_surroundings_and_is_idempotent (vision_tools.test_publication.PublicationTests.test_readme_update_preserves_surroundings_and_is_idempotent) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 0.555s
+
+OK

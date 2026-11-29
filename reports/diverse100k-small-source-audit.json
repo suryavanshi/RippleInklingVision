@@ -1,0 +1,41 @@
+[
+  {
+    "source": "vsr",
+    "target_train_qas": 600,
+    "rows": 2157,
+    "rows_with_eligible_turns": 598,
+    "eligible_turns": 739,
+    "eligible_qas_upper_bound_with_three_per_row": 732,
+    "note": "Upper bound before image grouping, duplicate-question removal, protected-image exclusion, and validation reservation.",
+    "isolated_exact_train_qas_after_dedup": 658,
+    "validation_qas": 60,
+    "viable_for_target": true,
+    "exact_count_note": "Source in isolation; the final merged mixture also excludes cross-source duplicate image/questions."
+  },
+  {
+    "source": "chartqa",
+    "target_train_qas": 2500,
+    "rows": 18265,
+    "rows_with_eligible_turns": 2680,
+    "eligible_turns": 3447,
+    "eligible_qas_upper_bound_with_three_per_row": 3445,
+    "note": "Upper bound before image grouping, duplicate-question removal, protected-image exclusion, and validation reservation.",
+    "isolated_exact_train_qas_after_dedup": 3364,
+    "validation_qas": 60,
+    "viable_for_target": true,
+    "exact_count_note": "Source in isolation; the final merged mixture also excludes cross-source duplicate image/questions."
+  },
+  {
+    "source": "ai2d_merged",
+    "target_train_qas": 1200,
+    "rows": 4858,
+    "rows_with_eligible_turns": 1133,
+    "eligible_turns": 2403,
+    "eligible_qas_upper_bound_with_three_per_row": 1856,
+    "note": "Upper bound before image grouping, duplicate-question removal, protected-image exclusion, and validation reservation.",
+    "isolated_exact_train_qas_after_dedup": 1746,
+    "validation_qas": 60,
+    "viable_for_target": true,
+    "exact_count_note": "Source in isolation; the final merged mixture also excludes cross-source duplicate image/questions."
+  }
+]
