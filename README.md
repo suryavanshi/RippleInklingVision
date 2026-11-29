@@ -3,7 +3,6 @@
 Training and Hugging Face implementation for frozen Ripple-65B-Preview + the
 frozen Inkling-2 ViT, connected by a **44,838,656-parameter** trained projector.
 
-- Code: [suryavanshi/RippleInklingVision](https://github.com/suryavanshi/RippleInklingVision)
 - Intended model release: [suryavanshi/RippleInkling-65B](https://huggingface.co/suryavanshi/RippleInkling-65B)
   (publication waits for completed training and evaluation).
 
