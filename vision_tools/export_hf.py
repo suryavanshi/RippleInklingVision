@@ -57,6 +57,11 @@ def export(model, checkpoint, destination):
     vision = json.loads((checkpoint / "vision_tower/config.json").read_text())
     metadata_path=checkpoint/'vision_config.json'
     metadata=json.loads(metadata_path.read_text()) if metadata_path.exists() else {}
+    tokenizer = AutoTokenizer.from_pretrained(checkpoint)
+    # Conversation generation must stop on Ripple's native end-of-turn token.
+    # The base decoder config can retain a different pretraining EOS default.
+    raw['eos_token_id'] = tokenizer.eos_token_id
+    raw['pad_token_id'] = tokenizer.pad_token_id
     for key in ['vision_encoder_type','projector_hidden_size','vision_revision']:raw.pop(key,None)
     config = RippleVisionConfig(vision_config=vision,vision_encoder_type=metadata.get('vision_encoder_type','inkling2'),
         projector_hidden_size=metadata.get('projector_hidden_size'),vision_revision=archive['vision_revision'],**raw)
@@ -84,7 +89,6 @@ def export(model, checkpoint, destination):
     index.setdefault("metadata", {})["total_size"] = index.get("metadata", {}).get("total_size", 0) + sum(
         v.numel() * v.element_size() for v in extra.values())
     (destination / "model.safetensors.index.json").write_text(json.dumps(index, indent=2))
-    tokenizer = AutoTokenizer.from_pretrained(checkpoint)
     if (checkpoint/'preprocessor_config.json').exists():
         image_processor=RippleVisionImageProcessor.from_pretrained(checkpoint)
     elif (checkpoint/'processor_config.json').exists():

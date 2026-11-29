@@ -99,7 +99,7 @@
     },
     "reports/inkling-only-cpu-tests.log": {
       "bytes": 2829,
-      "sha256": "c7d359794b9d95d8f1f39c1beaef85478ebaa2c15fbd1d441b7e1ae383bf3748"
+      "sha256": "9030ef62e92da43875619a22a1ded05f5797cceae26a125d583a63051e7d2d39"
     },
     "reports/inkling100k-tower-validation.json": {
       "bytes": 916,
@@ -162,8 +162,8 @@
       "sha256": "da5add37fb1ae2e1afff213e7f1a1d1035ef3c5e175b3d9d4a8a01376cdecebd"
     },
     "vision_tools/export_hf.py": {
-      "bytes": 8512,
-      "sha256": "282aa89cf390f842514a045162845d4a42e20cfd124bfe4eaa7fea9de0bb222c"
+      "bytes": 8766,
+      "sha256": "afe73f64a269da41bf1621d062bbb5cd0a0e21677b328378e41afc693ec52768"
     },
     "vision_tools/finalize_inkling.py": {
       "bytes": 4372,
@@ -242,8 +242,8 @@
       "sha256": "9df416160e565ea5ab65f7b94527041cabb48ddae11cce1e850b70d992cdf418"
     },
     "vision_tools/test_inkling.py": {
-      "bytes": 8386,
-      "sha256": "60666d574598dd2ffac272e65d4ca4d838d80c043cae2d5630396ee529ed8d19"
+      "bytes": 8620,
+      "sha256": "ace036813b0b63efcf7de013e52fec31099ee401854863f8cdf1da78face8294"
     },
     "vision_tools/test_publication.py": {
       "bytes": 2594,

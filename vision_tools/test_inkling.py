@@ -107,6 +107,7 @@ class InklingTests(unittest.TestCase):
             root=Path(temporary);base=root/'base';archive=root/'archive';target=root/'export'
             archive.mkdir();tower=archive/'vision_tower';tower.mkdir()
             decoder=RicursiveForCausalLM(RicursiveConfig(**self.text_config))
+            decoder.config.eos_token_id=self.tokenizer.bos_token_id
             decoder.load_state_dict({k:v for k,v in self.model.state_dict().items() if k.startswith(('model.','lm_head.'))})
             decoder.save_pretrained(base,max_shard_size='5KB')
             save_file(self.model.projector.state_dict(),archive/'projector.safetensors')
@@ -120,6 +121,8 @@ class InklingTests(unittest.TestCase):
             self.assertEqual(info['vision_encoder_type'],'inkling2')
             self.assertEqual(info['default_image_tokens'],1024)
             self.assertEqual(info['max_long_side'],1280)
+            generation=json.loads((target/'generation_config.json').read_text())
+            self.assertEqual(generation['eos_token_id'],self.tokenizer.eos_token_id)
             index=json.loads((target/'model.safetensors.index.json').read_text())
             self.assertEqual({r['name'] for r in info['shards']},set(index['weight_map'].values()))
             loaded=AutoModelForCausalLM.from_pretrained(target,trust_remote_code=True)
