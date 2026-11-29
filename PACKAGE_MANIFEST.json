@@ -78,8 +78,8 @@
       "sha256": "320265222f0eb88f0908ebed643256087b5d8c532aaa6e96c59ae749c20a6d7f"
     },
     "lambda/run.sh": {
-      "bytes": 2512,
-      "sha256": "278d524fc1bef340d07d61d003de3339c916c7a89c4a366b7f3d496fb4aa0f2a"
+      "bytes": 3030,
+      "sha256": "6133e98b63e095cdbd6b57a9a30e8c5f6f4ab3097e5b148fe6a45d92c08d18e8"
     },
     "lambda_cloud.py": {
       "bytes": 4363,

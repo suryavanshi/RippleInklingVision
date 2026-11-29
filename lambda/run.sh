@@ -31,6 +31,15 @@ PY
 }
 trap finish EXIT
 
+python - <<'PY'
+import json,torch
+assert torch.cuda.is_available(), 'Pinned CUDA runtime is incompatible with the instance driver'
+assert torch.cuda.device_count()==4, 'This launch requires four GPUs'
+assert torch.cuda.is_bf16_supported()
+assert all(torch.cuda.get_device_properties(i).total_memory > 75*2**30 for i in range(4))
+print(json.dumps({'cuda_preflight':'passed','torch':torch.__version__,'cuda':torch.version.cuda,
+                  'gpus':[torch.cuda.get_device_name(i) for i in range(4)]}),flush=True)
+PY
 python -m vision_tools.migrate_modal
 task_model=$(python -c "import json; print(json.load(open('/work/lambda-migration.json'))['model'])")
 task_resume=$(python -c "import json; print(json.load(open('/work/lambda-migration.json'))['checkpoint'])")
