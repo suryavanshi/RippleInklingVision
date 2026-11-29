@@ -14,6 +14,8 @@ def main():
         batch.put_directory(root, '/lambda-runs/' + root.name)
         for path in [Path('/work/hf-publication.json'), Path('/work/lambda-migration.json')]:
             if path.exists(): batch.put_file(path, '/lambda-runs/' + path.name)
+        log = Path.home() / 'ripple-lambda.log'
+        if log.exists(): batch.put_file(log, '/lambda-runs/pipeline.log')
         evaluations = Path('/work/evaluations')
         if evaluations.exists():
             for path in evaluations.glob('rippleinkling-*'):

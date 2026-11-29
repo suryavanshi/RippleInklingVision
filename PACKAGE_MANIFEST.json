@@ -142,8 +142,8 @@
       "sha256": "9af0402668402dcc0823159c0ba39e3ad2429ee745ed30e8c020cbce57222394"
     },
     "vision_tools/backup_lambda.py": {
-      "bytes": 1086,
-      "sha256": "c874dde381dd63ddfb6a5bde274458aa6712a4d548204084bf2587473d62c724"
+      "bytes": 1208,
+      "sha256": "20a44ea85521c995f467ce15b9583238d78e1f9d6c81ac38b0589ccdc7bc4d83"
     },
     "vision_tools/data.py": {
       "bytes": 3160,
