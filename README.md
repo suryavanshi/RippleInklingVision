@@ -138,7 +138,8 @@ were dropped or rescored using reference-dependent postprocessing.
 The full three-condition run took **9.7 minutes**, including
 model loading but excluding provisioning and artifact transfer. There is no
 exact RGB image overlap with the training mixture or internal holdout.
-Weights were unchanged. See the [raw report](reports/docvqa100-epoch1-report.json),
+Weights were unchanged. Results are backed up and the evaluation VM is
+confirmed terminated. See the [raw report](reports/docvqa100-epoch1-report.json),
 [predictions](reports/docvqa100-epoch1-predictions.jsonl), and
 [selected questions](reports/docvqa100-epoch1-subset.jsonl).
 

@@ -1,0 +1,9 @@
+{
+  "instance_id": "3e721d369de64b049a6adfe20a35e4db",
+  "status": "terminated",
+  "checked_at": "2026-12-01T01:26:12.238162+00:00",
+  "evaluation": "docvqa100-epoch1",
+  "reports_backed_up": true,
+  "local_reports_retrieved": true,
+  "hf_publication": "on_hold"
+}

@@ -6,8 +6,8 @@
       "sha256": "46dd51e10ddfd9ece4b34b670f67ecc8ac264f3a8426a0f3ec312917603fa4bd"
     },
     "README.md": {
-      "bytes": 12486,
-      "sha256": "45a7697b24d41a565407780e68fdb677e8417d00a3c93ccbc715a9b7d45e33e1"
+      "bytes": 12555,
+      "sha256": "a401e7d8d5bad8f882c41fe99f59c75d80a7bd458950502e53d070c8eedfb7d5"
     },
     "THIRD_PARTY_NOTICES.md": {
       "bytes": 2187,
@@ -136,6 +136,10 @@
     "reports/docvqa100-epoch1-subset.jsonl": {
       "bytes": 41572,
       "sha256": "38817b285b9c09b61973762f508ab9b73bc0eca424a10a0542d38c47e85a0379"
+    },
+    "reports/docvqa100-lambda-stop.json": {
+      "bytes": 265,
+      "sha256": "1a058e1669c71664d31c85ab78fa7a0bfa734dd6c946fc358e815374f09abb5d"
     },
     "reports/epoch1-checkpoint-1563-trainer_state.json": {
       "bytes": 172,
