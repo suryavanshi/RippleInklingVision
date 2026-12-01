@@ -1,0 +1,14 @@
+{
+  "status": "published",
+  "private": false,
+  "repo_id": "suryavanshi/RippleInklingVision-65B",
+  "url": "https://huggingface.co/suryavanshi/RippleInklingVision-65B",
+  "revision": "3c322aeaba839bbc46b5373138a48b29bfa1afe1",
+  "commit_url": "https://huggingface.co/suryavanshi/RippleInklingVision-65B/commit/3c322aeaba839bbc46b5373138a48b29bfa1afe1",
+  "early_checkpoint": true,
+  "epoch": 1,
+  "training_step": 1563,
+  "projector_sha256": "3886f0a8530c6a51733b51f748bd8c5ec6179c65958057f1a2a74916587c9a99",
+  "hub_cpu_load_verified": true,
+  "gpu_load_verification": "queued_after_remaining_evaluation"
+}

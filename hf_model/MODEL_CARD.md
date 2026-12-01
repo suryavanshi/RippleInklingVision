@@ -12,14 +12,18 @@ tags:
 - custom_code
 - image-text-to-text
 - projector-alignment
+- experimental
+- work-in-progress
 ---
 
-# RippleInkling-65B
+# {{MODEL_NAME}}
+
+{{CHECKPOINT_NOTICE}}
 
 Training code, evaluation scripts and run documentation:
 [suryavanshi/RippleInklingVision](https://github.com/suryavanshi/RippleInklingVision).
 
-RippleInkling-65B adds image input to Ripple-65B-Preview using the frozen
+{{MODEL_NAME}} adds image input to Ripple-65B-Preview using the frozen
 Inkling-2 vision backbone and a trained **44,838,656-parameter projector**.
 This repository contains the complete language model, ViT, projector, image
 processor, tokenizer and Python implementation. Load with `trust_remote_code=True`.
@@ -60,7 +64,7 @@ import torch
 from PIL import Image
 from transformers import AutoModelForCausalLM, AutoProcessor
 
-repo = "suryavanshi/RippleInkling-65B"
+repo = "{{REPO_ID}}"
 processor = AutoProcessor.from_pretrained(repo, trust_remote_code=True)
 model = AutoModelForCausalLM.from_pretrained(
     repo, trust_remote_code=True, torch_dtype=torch.bfloat16,
@@ -77,7 +81,7 @@ inputs = processor.apply_chat_template(
     return_dict=True, return_tensors="pt",
 ).to(model.get_input_embeddings().weight.device)
 with torch.inference_mode(), torch.autocast("cuda", dtype=torch.bfloat16):
-    output = model.generate(**inputs, max_new_tokens=256, do_sample=False)
+    output = model.generate(**inputs, max_new_tokens=8192, do_sample=False)
 print(processor.batch_decode(
     output[:, inputs["input_ids"].shape[1]:], skip_special_tokens=True
 )[0])
@@ -116,7 +120,9 @@ projector. The preserved Adam moments and learning-rate schedule are restored.
 GPU count, data ordering and RNG differ across providers, so this is not a
 bitwise continuation. The total two-epoch schedule is 3,126 optimizer steps.
 
-Held-out answer loss at Lambda resume: **{{INITIAL_LOSS}}**. Final held-out
+{{TRAINING_STATUS}}
+
+Held-out answer loss at step **{{INITIAL_STEP}}**: **{{INITIAL_LOSS}}**. Final held-out
 answer loss: **{{FINAL_LOSS}}**. This is a mechanics/development metric and
 does not by itself establish visual accuracy.
 
@@ -137,6 +143,26 @@ unrestricted generation/reasoning scores. Candidate probability mass, paired
 statistics, runtime and data provenance are in the included evaluation JSONs.
 Near-duplicate images and foundation-model pretraining overlap are unknown.
 Results do not establish broad document, OCR or natural-image generalization.
+
+## DocVQA: generated answers
+
+The diagnostic uses 100 distinct official-validation images, with exact RGB
+overlap excluded against the training mixture and internal holdout. Prompts
+ask for a brief answer; no OCR text or reference answers are provided to the
+model. Scores use ANLS on a 0–100 scale and exact match over accepted answers.
+
+| Response cap / scoring | Condition | ANLS | Exact matches | Cap hits |
+|---|---|---:|---:|---:|
+{{DOCVQA_ROWS}}
+
+The 64-token diagnostic scores the raw response. In the 8K run, the primary
+score extracts the answer after completed `<think>` reasoning and final-answer
+prefixes without consulting references; raw-response scores are retained in
+the report. Unfinished reasoning and capped responses remain in the denominator.
+The earlier text-only baseline hit the 64-token cap in 99/100 cases and is not
+a clean final-answer baseline. Comparisons should use the completed 8K report
+and its cap/missing-answer counts. These small diagnostics are not official
+full DocVQA benchmark scores.
 
 ## Reproducibility and licensing
 

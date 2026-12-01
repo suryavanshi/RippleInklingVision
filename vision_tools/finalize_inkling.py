@@ -20,11 +20,15 @@ def main():
     parser=argparse.ArgumentParser();parser.add_argument('--model',required=True)
     parser.add_argument('--run',type=Path,default=RUN)
     parser.add_argument('--storage-provider',choices=['lambda','modal'],default='lambda')
+    parser.add_argument('--early-checkpoint',action='store_true',help='Explicitly archive the requested one-epoch/step-1563 checkpoint')
     args=parser.parse_args()
     run=args.run
     report=json.loads((run/'report.json').read_text())
     assert report['passed'] and report['vision_encoder']=='inkling2' and report['samples']==100000
-    assert report['trainable_parameters']==44838656 and report['train_metrics']['epoch']==2.
+    assert report['trainable_parameters']==44838656
+    expected_metrics={'epoch':1.,'global_step':1563} if args.early_checkpoint else {'epoch':2.,'global_step':3126}
+    assert report['train_metrics']==expected_metrics
+    if args.early_checkpoint:assert report['requested_epochs_complete'] and not report['original_schedule_complete']
     assert report['metadata']['vision_revision']==REVISION
     contract=json.loads((run/'batch_contract.json').read_text())
     assert contract['global_batch']==64 and contract['max_steps']==3126

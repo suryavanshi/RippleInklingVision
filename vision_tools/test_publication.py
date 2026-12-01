@@ -10,6 +10,33 @@ from .results import update_readme
 
 
 class PublicationTests(unittest.TestCase):
+    def test_early_release_card_names_requested_repo_and_discloses_one_epoch(self):
+        report={'initial_eval':{'initial_loss':1.23},'final_eval':{'final_loss':1.15}}
+        docs={'8192 tokens / final answer':{'metrics':{'image':{
+            'anls':14.6,'exact_match_correct':8,'samples':100,'hit_token_limit':1}}}}
+        card=publish_hf.model_card(report,{'train_sources':{'DocVQA':12000}}, {},
+            early_checkpoint=True,docvqa_reports=docs,initial_validation={'step':700,'validation_loss':1.234})
+        self.assertIn('# RippleInklingVision-65B',card)
+        self.assertIn('Very early checkpoint',card)
+        self.assertIn('work in progress',card)
+        self.assertIn('Performance is currently poor',card)
+        self.assertIn('one epoch / 1,563 optimizer steps',card)
+        self.assertIn('repo = "suryavanshi/RippleInklingVision-65B"',card)
+        self.assertIn('| 8192 tokens / final answer | image | 14.60 | 8/100 | 1 |',card)
+        self.assertNotIn('{{',card)
+
+    def test_early_publisher_also_requires_explicit_upload_gate(self):
+        from . import publish_early_hf
+        with patch('sys.argv',['publish_early_hf']),patch.dict('os.environ',{'RIPPLE_ALLOW_HF_UPLOAD':'0'}),patch.object(publish_early_hf,'HfApi') as api:
+            with self.assertRaisesRegex(RuntimeError,'authorization gate'):publish_early_hf.main()
+            api.assert_not_called()
+
+    def test_public_visibility_cannot_change_without_both_release_gates(self):
+        from . import release_early_hf
+        with patch.dict('os.environ',{'RIPPLE_ALLOW_HF_UPLOAD':'1','RIPPLE_PUBLISH_AFTER_VERIFY':'0'}),patch.object(release_early_hf,'HfApi') as api:
+            with self.assertRaisesRegex(RuntimeError,'public-release gates'):release_early_hf.release('/missing-proof.json')
+            api.assert_not_called()
+
     def test_incomplete_training_cannot_touch_hub(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary); run = root / 'run'; model = root / 'model'

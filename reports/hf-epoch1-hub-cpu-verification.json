@@ -1,0 +1,15 @@
+{
+  "passed": true,
+  "model": "suryavanshi/RippleInklingVision-65B",
+  "revision": "3c322aeaba839bbc46b5373138a48b29bfa1afe1",
+  "trust_remote_code": true,
+  "verification_device": "cpu",
+  "processor_loaded": true,
+  "image_processor_loaded": true,
+  "strict_weight_loading": true,
+  "projector_fp32_exact": true,
+  "projector_sha256": "3886f0a8530c6a51733b51f748bd8c5ec6179c65958057f1a2a74916587c9a99",
+  "finite_image_logits": true,
+  "cached_image_generation": true,
+  "parameter_count": 65119569744
+}

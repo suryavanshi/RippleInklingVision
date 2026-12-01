@@ -13,9 +13,12 @@ def main():
     volume = modal.Volume.from_name('ripple-vision-workspace', version=2)
     with volume.batch_upload(force=True) as batch:
         if root.exists():batch.put_directory(root, '/lambda-runs/' + root.name)
-        for path in [Path('/work/hf-publication.json'), Path('/work/lambda-migration.json')]:
+        for path in [Path('/work/hf-publication.json'),Path('/work/hf-staging.json'),Path('/work/publication-state.json'),
+                     Path('/work/hf-publication-request.json'),Path('/work/local-hf-verification.json'),
+                     Path('/work/hub-hf-verification.json'),Path('/work/hub-cpu-verification.json'),Path('/work/lambda-migration.json')]:
             if path.exists(): batch.put_file(path, '/lambda-runs/' + path.name)
-        for name,remote in [('ripple-lambda.log','pipeline.log'),('ripple-one-epoch.log','one-epoch-pipeline.log')]:
+        for name,remote in [('ripple-lambda.log','pipeline.log'),('ripple-one-epoch.log','one-epoch-pipeline.log'),
+                            ('ripple-publish.log','publication-pipeline.log')]:
             log = Path.home() / name
             if log.exists():
                 if root.exists():batch.put_file(log, '/lambda-runs/' + remote)

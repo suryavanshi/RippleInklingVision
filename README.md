@@ -1,10 +1,10 @@
-# RippleInkling-65B
+# RippleInklingVision-65B
 
 Training and Hugging Face implementation for frozen Ripple-65B-Preview + the
 frozen Inkling-2 ViT, connected by a **44,838,656-parameter** trained projector.
 
-- Intended model release: [suryavanshi/RippleInkling-65B](https://huggingface.co/suryavanshi/RippleInkling-65B)
-  (not published; uploads are on hold at the user's request).
+- Hugging Face model: [suryavanshi/RippleInklingVision-65B](https://huggingface.co/suryavanshi/RippleInklingVision-65B)
+  (published very early one-epoch checkpoint; work in progress).
 
 ![Architecture](hf_model/architecture.svg)
 
@@ -16,8 +16,17 @@ LR schedule were retained. The saved checkpoint remains resumable.
 
 All **1,020 validation QAs** and both **224-image grounding evaluations**
 (1280px and 448px, four conditions each) completed. Checkpoints and reports are
-backed up in cloud storage. Lambda instance termination was confirmed on
-November 30, 2026. **HF publication remains on hold.**
+backed up. The original training instance was terminated.
+
+The full one-epoch model is **published on Hugging Face** as
+[suryavanshi/RippleInklingVision-65B](https://huggingface.co/suryavanshi/RippleInklingVision-65B).
+It is a **very early checkpoint and work in progress**, with poor document/OCR
+and synthetic-perception performance. The complete Hub revision passed CPU
+model, processor, image-processor and cached-image generation checks with
+`trust_remote_code=True`; all 17 weight-shard hashes were verified. See the
+[Hub loading verification](reports/hf-epoch1-hub-cpu-verification.json).
+The remaining 8K text-only controls and GPU-specific package verification are
+finishing on the evaluation instance; it will back up results and shut down.
 
 The new path shards the frozen decoder using native PyTorch FSDP and synchronizes
 only the projector with DDP. Per-layer identity edges for Ripple's shared value
@@ -185,7 +194,8 @@ python3 lambda_deploy.py setup
 python3 lambda_deploy.py logs
 ```
 
-The API key and HF token are read from the parent `git_projs/.env`; the existing
+The API key, read-only `HF_TOKEN` and explicitly authorized publication token
+`HF_TOKEN_WRITE` are read from the parent `git_projs/.env`; the existing
 SSH key and registered key name `mojo` are reused. Keys are never committed or
 printed. Only the required credentials are delivered over SSH to a mode-600
 file on the instance. The launch helper caps the instance at $20/hour and
@@ -196,9 +206,10 @@ The remote pipeline installs pinned Torch 2.8 / CUDA 12.6 (A100/H100) or 12.8 (B
 4.57.1, transfers existing model/data/checkpoint artifacts **directly from
 cloud storage to Lambda**, verifies dataset and tower hashes, runs CPU and
 multi-GPU parity checks, profiles a full 1024-token image, continues training,
-exports the complete model, and evaluates both budgets. **Hugging Face uploads
-are on hold at the user's request.** Training/evaluation does not publish a
-model. The publisher is separately gated pending new explicit authorization.
+exports the complete model, and evaluates both budgets. Automatic training and
+evaluation do not publish a model. The explicitly authorized one-epoch release
+uses `HF_TOKEN_WRITE`, the early-checkpoint guards and loading verification in
+`lambda/publish_epoch1.sh`.
 
 No pretrained weights or training images are downloaded to the Mac. The storage
 migration and backup clients do not launch Modal compute. On exit, the remote

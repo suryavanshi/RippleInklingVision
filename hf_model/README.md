@@ -1,10 +1,12 @@
-# RippleInkling-65B Hugging Face implementation
+# RippleInklingVision-65B Hugging Face implementation
 
 This directory contains the standalone model, Inkling image processor and
-remote-code dependencies. The complete model will be published as
-[suryavanshi/RippleInkling-65B](https://huggingface.co/suryavanshi/RippleInkling-65B)
-after completed training/evaluation and a new user instruction authorizing upload.
-Publication is currently on hold; the Hub model repository has not been created.
+remote-code dependencies. The complete one-epoch model is published as
+[suryavanshi/RippleInklingVision-65B](https://huggingface.co/suryavanshi/RippleInklingVision-65B)
+as a **very early checkpoint and work in progress**. Performance is currently
+poor on document/OCR and synthetic perception. Full Hub model/processor loading
+and cached-image generation were verified on CPU; GPU-specific verification
+will follow the remaining evaluation controls.
 
 
 The requested one-epoch run completed at step 1,563. Full validation loss was
@@ -12,7 +14,7 @@ The requested one-epoch run completed at step 1,563. Full validation loss was
 **104/128 POPE (81.3%)** and **25/96 synthetic perception (26.0%)**. Synthetic
 perception remains near chance. These are restricted-choice diagnostics;
 [full reports and controls](../README.md#evaluation) are in the training repo.
-The checkpoint is backed up; these results do not imply a published HF model.
+The checkpoint is backed up and the complete model weights and processor are available at the Hub link above.
 
 
 The separate 100-question DocVQA validation diagnostic scored **14.60 ANLS**
@@ -34,7 +36,7 @@ are never uploaded as measured results.
 from transformers import AutoModelForCausalLM, AutoProcessor
 import torch
 
-repo = "suryavanshi/RippleInkling-65B"
+repo = "suryavanshi/RippleInklingVision-65B"
 processor = AutoProcessor.from_pretrained(repo, trust_remote_code=True)
 model = AutoModelForCausalLM.from_pretrained(
     repo, trust_remote_code=True, torch_dtype=torch.bfloat16,
