@@ -1,0 +1,53 @@
+{
+  "data": {
+    "dataset": "lmms-lab-encoder/DocVQA",
+    "config": "DocVQA",
+    "split": "validation",
+    "revision": "539088ef8a8ada01ac8e2e6d4e372586748a265e",
+    "samples": 100,
+    "unique_images": 100,
+    "validation_population": 5349,
+    "seed": 20261201,
+    "selection": "Shuffle all validation QAs; accept first 100 distinct non-overlapping RGB images; no answer-length filter",
+    "overlap_rejections": 0,
+    "overlap_with_current_training_and_holdout": 0,
+    "excluded_image_hashes": 55066,
+    "training_metadata_sha256": "5ce32b03b3c0d94e02878bd63cb974cf336edc574ec8a7520825af0328bea6d2",
+    "examples_sha256": "38817b285b9c09b61973762f508ab9b73bc0eca424a10a0542d38c47e85a0379",
+    "limitations": [
+      "Exact RGB exclusion; near-duplicates and base-model pretraining overlap are unknown.",
+      "One question per unique image; small diagnostic subset, not the full benchmark."
+    ]
+  },
+  "checkpoint": {
+    "kind": "partial_training_checkpoint",
+    "training_step": 1563,
+    "planned_training_steps": 3126,
+    "training_complete": false,
+    "training_epoch": 1.0,
+    "projector_sha256": "3886f0a8530c6a51733b51f748bd8c5ec6179c65958057f1a2a74916587c9a99",
+    "trainer_state_sha256": "ca54af83430a8b0021d508f4817c5a262e7828fc8be078b093ef7a5ecd317b71",
+    "base_config_sha256": "9a5654b256ead01855f0d74cf7a70fa65294267e6b7b754b5e5737457a45e14a",
+    "base_revision": "b172323ffd63e62de9ce1ba3830dfffe493c7671",
+    "vision_revision": "1df2d97d45210d94f781f42a6521392e5a539e46"
+  },
+  "protocol": {
+    "metric": "ANLS and exact match, both 0\u2013100",
+    "normalization": "Lowercase and collapse whitespace; preserve punctuation and numeric formatting.",
+    "anls": "Max over all references of 1-normalized_edit_distance if distance<0.5, else 0.",
+    "prompt_suffix": "\nGive a brief answer.",
+    "generation": "Greedy, KV cache, 64-token cap; no reference-answer prefill.",
+    "max_new_tokens": 64,
+    "conditions": [
+      "image",
+      "wrong_image",
+      "text_only"
+    ],
+    "batch_size": 4,
+    "image_token_budget": 1024,
+    "max_long_side": 1280,
+    "wrong_image": "Next selected distinct image, resized to original dimensions; references remain unchanged."
+  },
+  "evaluation_code_sha256": "9084880cf42a49fd36ec2f84fc0332deaf6fc17333b02c13887036d1b4067e6e",
+  "metric_code_sha256": "f0166e3c6fbcf96c8d90ce30d78647c7da44764693bf363c1a9a6e301ae324d4"
+}

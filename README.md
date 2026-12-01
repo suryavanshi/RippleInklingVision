@@ -4,30 +4,35 @@ Training and Hugging Face implementation for frozen Ripple-65B-Preview + the
 frozen Inkling-2 ViT, connected by a **44,838,656-parameter** trained projector.
 
 - Intended model release: [suryavanshi/RippleInkling-65B](https://huggingface.co/suryavanshi/RippleInkling-65B)
-  (publication waits for completed training and evaluation).
+  (not published; uploads are on hold at the user's request).
 
 ![Architecture](hf_model/architecture.svg)
 
 ## Current status
 
-The 100K-QA dataset and a complete **step-700 / 3,126** training checkpoint
-are preserved in cloud storage. The original compute jobs remain stopped.
-On November 29, 2026, Lambda advertised four H100 80GB GPUs in `us-south-3`,
-but the actual launch returned **insufficient capacity**. No Lambda instance
-was allocated. Subsequent availability checks found no H100/H200/B200 capacity.
-Training is **not running** on Lambda yet.
+The requested **one epoch completed at step 1,563**. The original two-epoch
+schedule was stopped early at the user's request; Adam moments and the original
+LR schedule were retained. The saved checkpoint remains resumable.
+
+All **1,020 validation QAs** and both **224-image grounding evaluations**
+(1280px and 448px, four conditions each) completed. Checkpoints and reports are
+backed up in cloud storage. Lambda instance termination was confirmed on
+November 30, 2026. **HF publication remains on hold.**
 
 The new path shards the frozen decoder using native PyTorch FSDP and synchronizes
-only the projector with DDP. It restores the projector, Adam moments, scheduler
+only the projector with DDP. Per-layer identity edges for Ripple's shared value
+seed preserve its gradients while allowing frozen blocks to reshard promptly. It restores the projector, Adam moments, scheduler
 and global step. GPU count, data ordering and RNG can change across providers.
-The implementation must pass a multi-GPU parity gate and a real full-budget
-forward/backward profile before continuing the remaining training.
+The implementation passed its multi-GPU parity gate and real full-budget
+forward/backward profile before resuming training. The eight-A100 profile
+used 24.7 GiB peak memory per measured GPU and confirmed projector gradients
+with both pretrained towers frozen.
 
 ## Architecture and processor
 
 | Component | Parameters / configuration | Training |
 |---|---|---|
-| Ripple-65B-Preview decoder | Nominal 65B, width 5120 | Frozen BF16; FSDP across four H100s |
+| Ripple-65B-Preview decoder | Nominal 65B, width 5120 | Frozen BF16; FSDP sharding |
 | Inkling-2 ViT | 292,041,728; 23 layers, width 1024, 16 heads | Frozen BF16 |
 | Alignment projector | 44,838,656; LayerNorm → 2×2 concatenate → 4096→4864→5120 with GELU | FP32 master weights; DDP |
 | Image processor | Native 20px patches, 40px alignment, ≤1024 tokens / ≤1280px | Aspect-preserving; no forced upsampling |
@@ -59,37 +64,109 @@ and answer lengths are 384 and 128 tokens. See the
 100K denotes QAs rather than unique images. Near-duplicates and foundation-model
 pretraining overlap are unknown. Constituent dataset licenses still apply.
 
-Training uses two epochs, nominal global batch 64, AdamW with peak LR 5e-4,
-cosine decay, 3% warmup, gradient clipping at 1 and checkpointed decoder blocks.
-The full schedule has **3,126 optimizer steps**. Only the projector updates.
+The original schedule uses two epochs, nominal global batch 64, AdamW with
+peak LR 5e-4, cosine decay, 3% warmup, gradient clipping at 1 and checkpointed
+decoder blocks. It was stopped after **one epoch / 1,563 steps**, preserving
+the original 3,126-step LR schedule. Only the projector updates.
 
 ## Evaluation
 
 <!-- EVAL_RESULTS_START -->
-**RippleInkling-65B benchmark results are pending.** The incomplete alignment
-run has not produced a completed grounding evaluation. No accuracy number is
-claimed for the trained model yet.
+**One epoch completed: step 1,563.**
 
-The pretrained ViT passed strict loading of all **420 BF16 backbone tensors**
-and produced finite, distinct red/blue image features (RMS difference 0.06032).
-This validates mechanics, not task accuracy. **17/17 CPU checks pass.** The regression suite covers
-HF save/load/generation, native processing, projector-only gradients, sharded
-export, source filters, and exact Adam/scheduler continuation; see
-[test output](reports/inkling-only-cpu-tests.log).
+Full held-out validation loss (1,020 QAs) decreased from **1.2342** at step 700
+ to **1.1538** at epoch 1. Frozen-parameter sentinels were unchanged and the
+ text-only probe logits matched exactly. See the [training report](reports/lambda-latest-report.json).
 
-After training, the evaluation runs **224 images × 4 conditions = 896 scored
-cases** at each of a matched 448px cap and the 1024-token/1280px training budget.
-It uses 128 balanced POPE random cases and 96 synthetic color/count/spatial/OCR
-cases, with correct-image, wrong-image, text-only and random-projector controls.
-These are restricted-choice diagnostics, not official full benchmark or
-unrestricted-generation scores. Publication inserts measured results from the
-completed JSON reports into this section and the HF model card.
+Each evaluation scores **224 images / 896 condition scores**: 128 POPE cases
+and 96 synthetic perception cases. The same saved FP32 projector is used at
+both image budgets. These are restricted-choice diagnostics, not official
+full-benchmark or free-generation scores.
+
+| Long-side cap | Diagnostic | Correct image | Wrong image | Text only | Random projector |
+|---|---|---:|---:|---:|---:|
+| 1280px | POPE | 104/128 (81.2%) | 73/128 (57.0%) | 84/128 (65.6%) | 73/128 (57.0%) |
+| 1280px | SyntheticPerception | 25/96 (26.0%) | 24/96 (25.0%) | 23/96 (24.0%) | 30/96 (31.2%) |
+| 448px | POPE | 97/128 (75.8%) | 71/128 (55.5%) | 84/128 (65.6%) | 82/128 (64.1%) |
+| 448px | SyntheticPerception | 25/96 (26.0%) | 23/96 (24.0%) | 23/96 (24.0%) | 30/96 (31.2%) |
+
+At 1280px, POPE improves by **24.2 percentage points over wrong images**
+(paired bootstrap 95% interval: +14.1 to +34.4 points) and by **15.6 points
+over text only**. This supports object-presence grounding on this small subset.
+Synthetic perception remains near its **25% chance baseline**, with no clear
+grounding benefit. Increasing resolution improved POPE here, while synthetic
+accuracy remained 26.0%.
+
+The 1280px evaluation took **244.1 seconds** and the 448px evaluation **220.6
+seconds**, including model loading and scoring; VM provisioning and transfers
+are excluded. Reports include paired controls, probability mass and provenance:
+[1280px report](reports/epoch1-pixel1280-report.json),
+[448px report](reports/epoch1-pixel448-report.json).
+
+Earlier checkpoints used a fixed 100-image development subset. Their scores
+have different denominators from the final 224-image diagnostic and should
+not be compared as identical evaluation pools. See the
+[step-700 baseline](reports/lambda-latest-grounding-step-700-report.json),
+[step-900 diagnostic](reports/lambda-latest-grounding-step-900-report.json)
+and [epoch-1 development diagnostic](reports/epoch1-grounding-step-1563-report.json).
+
+**Verification:** multi-GPU parity, optimizer/scheduler restoration,
+checkpoint assembly and upload-hold checks passed. All 420 ViT backbone tensors
+loaded strictly. Both final evaluations verified that weights were unchanged
+and the saved projector matched exactly.
 <!-- EVAL_RESULTS_END -->
+
+## DocVQA short-answer evaluation
+
+**Completed on the one-epoch checkpoint (step 1,563).**
+
+| Condition | ANLS (0–100) | Exact matches | 64-token limit hits |
+|---|---:|---:|---:|
+| Correct image | 14.60 | 8/100 | 1 |
+| Wrong image | 11.57 | 7/100 | 0 |
+| Text only | 0.00 | 0/100 | 99 |
+
+Document reading remains weak. Correct images add **3.02 ANLS points** over
+wrong documents (paired bootstrap 95% interval: +0.07 to +6.63 points), but
+only **one additional exact answer**. Seven of the eight exact answers are
+also correct with the wrong document. The text-only model spent its budget
+on reasoning: **99/100 outputs reached the cap**. Its zero score is therefore
+a capped-generation result, not a clean final-answer baseline; comparisons
+against that control should not be interpreted as reading gains. No answers
+were dropped or rescored using reference-dependent postprocessing.
+
+The full three-condition run took **9.7 minutes**, including
+model loading but excluding provisioning and artifact transfer. There is no
+exact RGB image overlap with the training mixture or internal holdout.
+Weights were unchanged. See the [raw report](reports/docvqa100-epoch1-report.json),
+[predictions](reports/docvqa100-epoch1-predictions.jsonl), and
+[selected questions](reports/docvqa100-epoch1-subset.jsonl).
+
+
+`lambda/docvqa.sh` evaluates **100 questions on distinct official-validation
+images** using the one-epoch checkpoint. A fixed seed selects the subset after
+excluding exact RGB matches to the 100K training mixture and internal holdout.
+It generates up to 64 tokens with greedy cached decoding, retains truncated
+answers in the denominator, and reports ANLS and normalized exact match for
+correct-image, wrong-image and text-only conditions. No external OCR or
+reference answers are supplied in model inputs. Dataset images and weights
+remain on Lambda; only text reports are copied locally.
+
+To deploy this inference-only task on an allocated fresh instance:
+
+```bash
+python3 lambda_deploy.py setup --instance-id INSTANCE_ID --task docvqa100
+```
+
+The pipeline restores the exact step-1,563 FP32 projector from cloud storage,
+backs up the predictions and scores, and requests instance termination. HF
+publication remains on hold. Small-subset results are diagnostic rather than
+full DocVQA benchmark scores.
 
 ## Lambda Cloud
 
 The old 40GB-A100 kernel benchmark setup does not fit a replicated BF16 65B model.
-Use the sharded four-H100 path here. Lambda availability listings can race with
+Use the sharded multi-GPU path here (2/4/8 GPUs with a memory/profile gate). Lambda availability listings can race with
 actual launch requests; a successful instance ID is required before deployment.
 
 ```bash
@@ -105,15 +182,16 @@ The API key and HF token are read from the parent `git_projs/.env`; the existing
 SSH key and registered key name `mojo` are reused. Keys are never committed or
 printed. Only the required credentials are delivered over SSH to a mode-600
 file on the instance. The launch helper caps the instance at $20/hour and
-refuses duplicate named instances. The last quoted four-H100 rate was $18.76/hour;
+refuses duplicate named instances. The allocated eight-A100 SXM node is $15.92/hour; the last quoted four-H100 rate was $18.76/hour;
 check the live API before launching.
 
-The remote pipeline installs pinned Torch 2.8 / CUDA 12.8 and Transformers
+The remote pipeline installs pinned Torch 2.8 / CUDA 12.6 (A100/H100) or 12.8 (B200) and Transformers
 4.57.1, transfers existing model/data/checkpoint artifacts **directly from
 cloud storage to Lambda**, verifies dataset and tower hashes, runs CPU and
 multi-GPU parity checks, profiles a full 1024-token image, continues training,
-exports the complete model, evaluates both budgets, and uploads the result to
-`suryavanshi/RippleInkling-65B` using `HF_TOKEN`.
+exports the complete model, and evaluates both budgets. **Hugging Face uploads
+are on hold at the user's request.** Training/evaluation does not publish a
+model. The publisher is separately gated pending new explicit authorization.
 
 No pretrained weights or training images are downloaded to the Mac. The storage
 migration and backup clients do not launch Modal compute. On exit, the remote
@@ -143,7 +221,8 @@ profile additionally requires finite gradients, no tower gradients and memory
 headroom. CUDA FSDP and full 65B memory/throughput remain unverified until an
 instance is allocated; CPU checks do not establish those properties.
 
-The publisher refuses incomplete training, missing evaluation reports,
+HF publication is currently on hold, including after training completes.
+The publisher additionally refuses incomplete training, missing evaluation reports,
 incorrect projector hashes or changed text-only probes. Its HF README includes
 the architecture diagram, preprocessing, usage, training recipe, source counts,
 measured scores, limitations, licensing and this GitHub link. The model uses

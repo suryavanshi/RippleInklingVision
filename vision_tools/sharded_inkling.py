@@ -24,6 +24,7 @@ def load(model_path, device, checkpoint=None):
         output_loading_info=True)
     assert not info['missing_keys'] and not info['unexpected_keys'] and not info.get('mismatched_keys'), info
     llm.requires_grad_(False)
+    llm.model.fsdp_clone_value_residual=True
     llm.gradient_checkpointing_enable(gradient_checkpointing_kwargs={'use_reentrant': False})
     embeddings = llm.model.embed_tokens.to(device)
     llm.lm_head.to(device)

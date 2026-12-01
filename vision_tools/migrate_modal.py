@@ -37,23 +37,38 @@ def latest_checkpoint(volume):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--workers', type=int, default=4)
+    parser.add_argument('--evaluation-only',action='store_true')
+    parser.add_argument('--docvqa-only',action='store_true')
     args = parser.parse_args()
+    if args.docvqa_only:args.evaluation_only=True
     if os.uname().sysname != 'Linux':
         raise RuntimeError('Run on the Lambda Linux host; pretrained weights must not be copied to the Mac')
     import modal
     work = modal.Volume.from_name('ripple-vision-workspace', version=2)
     weights = modal.Volume.from_name('shared-model-weights', version=2)
-    checkpoint = latest_checkpoint(work)
+    checkpoint = ('/lambda-runs/sft-inkling2-lambda-100k-1024-v1/checkpoint-1563'
+                  if args.docvqa_only else RUN+'/checkpoint-700' if args.evaluation_only else latest_checkpoint(work))
     plan = []
     def include(volume, source, root):
         for item in volume.listdir(source, recursive=True):
             if int(item.type) != 1: continue
             path = '/' + item.path.lstrip('/')
+            if args.evaluation_only and source==checkpoint:
+                relative=Path(path).relative_to(source)
+                if len(relative.parts)!=1 or relative.suffix not in {'.json','.safetensors','.jinja','.txt','.model'}:continue
             plan.append((volume, path, Path(root) / path.lstrip('/'), item.size))
     include(weights, BASE, '/models')
-    for source in ['/data/diverse-100k-v1', '/encoders/inkling2-tower',
-                   '/eval-data/fast-grounding-v1', checkpoint]:
+    sources=['/encoders/inkling2-tower',checkpoint]
+    if not args.docvqa_only:sources.insert(1,'/eval-data/fast-grounding-v1')
+    if not args.evaluation_only:sources.insert(0,'/data/diverse-100k-v1')
+    for source in sources:
         include(work, source, '/work')
+    if args.docvqa_only:
+        # Copy only QA metadata for the overlap audit, never the 13GB training image store.
+        for item in work.listdir('/data/diverse-100k-v1'):
+            if Path(item.path).name not in {'train.jsonl','validation.jsonl','manifest.json'}:continue
+            source='/'+item.path.lstrip('/')
+            plan.append((work,source,Path('/work')/source.lstrip('/'),item.size))
     def copy(item):
         volume, source, target, size = item
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -68,15 +83,21 @@ def main():
         print(json.dumps({'transferred': source, 'bytes': size}), flush=True)
         return {'path': str(target), 'bytes': size, 'existing': False}
     with ThreadPoolExecutor(max_workers=args.workers) as pool: files = list(pool.map(copy, plan))
-    data = Path('/work/data/diverse-100k-v1')
-    manifest = json.loads((data / 'manifest.json').read_text())
-    assert manifest['samples'] == 100000
-    for name, expected in manifest['sha256'].items():
-        assert digest(data / name) == expected, name
+    if not args.evaluation_only:
+        data = Path('/work/data/diverse-100k-v1')
+        manifest = json.loads((data / 'manifest.json').read_text())
+        assert manifest['samples'] == 100000
+        for name, expected in manifest['sha256'].items():assert digest(data / name) == expected,name
     tower = Path('/work/encoders/inkling2-tower')
     marker = json.loads((tower / 'complete.json').read_text())
     assert marker['passed'] and digest(tower / 'vision.safetensors') == marker['vision_sha256']
     state = json.loads((Path('/work') / checkpoint.lstrip('/') / 'trainer_state.json').read_text())
+    if args.docvqa_only:
+        assert state['global_step']==1563 and state['epoch']==1.
+        assert digest(Path('/work')/checkpoint.lstrip('/')/'projector.safetensors') == '3886f0a8530c6a51733b51f748bd8c5ec6179c65958057f1a2a74916587c9a99'
+        data=Path('/work/data/diverse-100k-v1')
+        manifest=json.loads((data/'manifest.json').read_text())
+        for name in ['train.jsonl','validation.jsonl']:assert digest(data/name)==manifest['sha256'][name]
     result = {'status': 'complete', 'checkpoint': '/work' + checkpoint, 'global_step': state['global_step'],
               'model': '/models' + BASE, 'files': files, 'verified_at': datetime.now(timezone.utc).isoformat()}
     Path('/work/lambda-migration.json').write_text(json.dumps(result, indent=2) + '\n')

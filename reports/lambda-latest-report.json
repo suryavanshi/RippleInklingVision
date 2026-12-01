@@ -1,0 +1,308 @@
+{
+  "passed": true,
+  "vision_encoder": "inkling2",
+  "samples": 100000,
+  "trainable_parameters": 44838656,
+  "metadata": {
+    "base_model": "ricursiveAI/Ripple-65B-Preview",
+    "base_revision": "b172323ffd63e62de9ce1ba3830dfffe493c7671",
+    "vision_model": "thinkingmachines/Inkling-2-Small",
+    "vision_revision": "1df2d97d45210d94f781f42a6521392e5a539e46",
+    "vision_encoder_type": "inkling2",
+    "vision_config": {
+      "temporal_patch_size": 2,
+      "native_patch_size": 20,
+      "adapter_merge_size": 2,
+      "projection_hidden_dim": 4096,
+      "projector_bias": false,
+      "hidden_size": 1024,
+      "num_hidden_layers": 23,
+      "num_attention_heads": 16,
+      "mlp_ratio": 4.0,
+      "posemb_grid_size": 32,
+      "layer_norm_eps": 1e-05,
+      "model_type": "inkling2_vision",
+      "merge_kernel_size": [
+        2,
+        2
+      ],
+      "patch_size": 20
+    },
+    "projector_hidden_size": 4864,
+    "image_tokens": "dynamic, <=1024",
+    "image_preprocessing": "HF processor; long side <=1280px, 40px alignment, RGB mean/std 0.5",
+    "projector": "LayerNorm(1024)-reshape(4096)-Linear(4096,4864)-GELU-Linear(4864,5120)",
+    "trainable_parameters": 44838656,
+    "initial_projector": "random initialization",
+    "initial_projector_sha256": null,
+    "projector_output_divisor": 71.55417527999327,
+    "data": {
+      "dataset": "diverse-100k-v1",
+      "revisions": {
+        "HuggingFaceM4/FineVision": "3c380a731a3429c1d04693d6ec16d7e683def84c",
+        "lmms-lab-encoder/DocVQA": "539088ef8a8ada01ac8e2e6d4e372586748a265e"
+      },
+      "samples": 100000,
+      "validation_samples": 1020,
+      "unique_train_images": 54047,
+      "unique_validation_images": 1019,
+      "seed": 20261117,
+      "train_sources": {
+        "CoSyn_400k_diagram": 6800,
+        "CoSyn_400k_chart": 9500,
+        "DocVQA": 12000,
+        "dvqa": 4000,
+        "textvqa": 8000,
+        "coco_colors": 4000,
+        "chartqa": 2500,
+        "CoSyn_400k_document": 5000,
+        "vqav2": 12000,
+        "screenqa": 4000,
+        "tallyqa": 8000,
+        "InfographicVQA": 8000,
+        "clevr": 8400,
+        "ai2d_merged": 1200,
+        "ocrvqa": 3000,
+        "textcaps": 3000,
+        "vsr": 600
+      },
+      "train_categories": {
+        "diagrams": 8000,
+        "charts": 16000,
+        "documents": 17000,
+        "scene_text": 11000,
+        "color": 4000,
+        "natural_vqa": 12000,
+        "screenshots": 4000,
+        "counting": 8000,
+        "infographics": 8000,
+        "compositional": 8400,
+        "captioning": 3000,
+        "spatial": 600
+      },
+      "source_audit": {
+        "DocVQA": {
+          "train": 12000,
+          "validation": 60,
+          "scanned_rows": 18544
+        },
+        "InfographicVQA": {
+          "train": 8000,
+          "validation": 60,
+          "scanned_rows": 16808
+        },
+        "vqav2": {
+          "train": 12000,
+          "validation": 60,
+          "scanned_rows": 7649
+        },
+        "textvqa": {
+          "train": 8000,
+          "validation": 60,
+          "scanned_rows": 9763
+        },
+        "tallyqa": {
+          "train": 8000,
+          "validation": 60,
+          "scanned_rows": 10375
+        },
+        "clevr": {
+          "train": 8400,
+          "validation": 60,
+          "scanned_rows": 2956
+        },
+        "coco_colors": {
+          "train": 4000,
+          "validation": 60,
+          "scanned_rows": 52712
+        },
+        "vsr": {
+          "train": 600,
+          "validation": 60,
+          "scanned_rows": 1990
+        },
+        "chartqa": {
+          "train": 2500,
+          "validation": 60,
+          "scanned_rows": 13216
+        },
+        "dvqa": {
+          "train": 4000,
+          "validation": 60,
+          "scanned_rows": 1458
+        },
+        "ai2d_merged": {
+          "train": 1200,
+          "validation": 60,
+          "scanned_rows": 1694
+        },
+        "CoSyn_400k_chart": {
+          "train": 9500,
+          "validation": 60,
+          "scanned_rows": 3611
+        },
+        "CoSyn_400k_document": {
+          "train": 5000,
+          "validation": 60,
+          "scanned_rows": 5370
+        },
+        "CoSyn_400k_diagram": {
+          "train": 6800,
+          "validation": 60,
+          "scanned_rows": 2860
+        },
+        "screenqa": {
+          "train": 4000,
+          "validation": 60,
+          "scanned_rows": 18253
+        },
+        "textcaps": {
+          "train": 3000,
+          "validation": 60,
+          "scanned_rows": 12520
+        },
+        "ocrvqa": {
+          "train": 3000,
+          "validation": 60,
+          "scanned_rows": 1362
+        }
+      },
+      "rejected_in_this_attempt": {
+        "duplicate_image_question": 24,
+        "quality_rating_below_4_or_missing": 243246,
+        "protected_evaluation_or_old_validation_image": 6,
+        "long_or_empty_qa": 985
+      },
+      "max_question_tokens": 384,
+      "max_answer_tokens": 128,
+      "quality_policy": "FineVision individual-turn visual dependency, image correspondence, relevance, formatting >=4; DocVQA/InfoVQA original human train answers",
+      "max_train_qas_per_image_per_source": 3,
+      "validation_qas_per_image_per_source": 1,
+      "deduplication": "exact RGB dimensions/pixels and image/question; split assignment grouped globally by image",
+      "protected_image_overlap": 0,
+      "validation_overlap_with_previous_training": 0,
+      "previous_recipe": {
+        "dataset": "HuggingFaceM4/the_cauldron",
+        "revision": "847a98a779b1652d65111daf20c972dfcd333605",
+        "samples": 66000,
+        "validation_samples": 500,
+        "seed": 42,
+        "train_sources": {
+          "vqav2": 24000,
+          "textvqa": 10000,
+          "aokvqa": 10000,
+          "visual7w": 10000,
+          "docvqa": 8000,
+          "chartqa": 2000,
+          "ai2d": 2000
+        },
+        "validation_sources": {
+          "visual7w": 76,
+          "textvqa": 76,
+          "docvqa": 61,
+          "aokvqa": 76,
+          "vqav2": 181,
+          "ai2d": 15,
+          "chartqa": 15
+        },
+        "rejected": {
+          "long_or_empty": 352
+        },
+        "max_answer_tokens": 32,
+        "max_question_tokens": 256,
+        "deduplication": "SHA256 of RGB pixels and dimensions",
+        "storage": "memory-mapped Arrow IPC with original compressed image bytes",
+        "note": "Training splits only. Source licenses and restrictions still apply."
+      },
+      "token_quantiles": {
+        "question": [
+          5.0,
+          14.0,
+          24.0,
+          40.0,
+          142.0
+        ],
+        "answer": [
+          1.0,
+          3.0,
+          41.0,
+          78.0,
+          128.0
+        ]
+      },
+      "sha256": {
+        "train.jsonl": "5ce32b03b3c0d94e02878bd63cb974cf336edc574ec8a7520825af0328bea6d2",
+        "validation.jsonl": "a02846ff9c5cf718f1c0e10601da519aabf3dda8258d39fd3bcf26c5803fc485",
+        "images.arrow": "0453ab203a30614e35f2e6bed99a99fce6f40c839d8fde526b76fc70f4361361"
+      },
+      "code_sha256": "327e0ee3c786ed6eac41e2e0e1c2f904a0711e0f62dce82cc3368203992cd7a3",
+      "recipe_sha256": "8ee0bae9ac349eb69370c785425d4b277ab763dd8d92ad375f1e28ac33aacfdc",
+      "seconds": 711.3192081451416,
+      "note": "Training splits only. 100K refers to QAs, not unique images. Near-duplicates and pretraining overlap are unknown; constituent source licenses apply.",
+      "stored_images": 55066,
+      "unused_stored_images": 0
+    },
+    "profile": {
+      "passed": true,
+      "gpu": "NVIDIA A100-SXM4-40GB",
+      "world_size": 8,
+      "microbatch_size": 1,
+      "loss": 0.5218381881713867,
+      "projector_grad_norm": 1.037990689277649,
+      "peak_gpu_gib": 24.666351318359375,
+      "samples_per_second": 0.7697733215386564,
+      "note": "Full-budget synthetic forward/backward; no optimizer update; frozen towers unchanged."
+    },
+    "runtime": {
+      "torch": "2.8.0+cu126",
+      "cuda": "12.6"
+    },
+    "training_configuration": {
+      "checkpointing": true,
+      "microbatch_size": 1,
+      "gradient_accumulation_steps": 8,
+      "world_size": 8,
+      "global_batch": 64,
+      "mlp_chunk": 1024
+    },
+    "gpu": "NVIDIA A100-SXM4-40GB",
+    "code_sha256": "83d6a7a3c7d912fa5321818c9c317b64b572487171c98ad54acd741a8c600966",
+    "training": "2 epochs, global batch 64, AdamW, lr 0.0005, cosine, 3% warmup",
+    "storage_provider": "lambda",
+    "sharding": "FSDP frozen decoder blocks; ignored replicated embeddings; DDP projector",
+    "microbatch_size": 1,
+    "world_size": 8,
+    "resumed_from": "/work/runs/sft-inkling2-lambda-100k-1024-v1/checkpoint-1500",
+    "model_source_sha256": "b5750710ecb0d49da0fe5085bea9de2d85d845559780d3923bd0bf02eac14c89",
+    "sharding_source_sha256": "16e5727ea4345defd6af9ce44faf58442512fdc7a2da1c2744a798d808169097",
+    "resume_note": "Projector, Adam moments, scheduler and global step restored. GPU count/sample ordering and RNG change across providers.",
+    "requested_stop_epoch": 1,
+    "requested_stop_step": 1563
+  },
+  "world_size": 8,
+  "gpu": "NVIDIA A100-SXM4-40GB",
+  "initial_eval": {
+    "initial_loss": 1.1717700744007815
+  },
+  "final_eval": {
+    "final_loss": 1.1537586293115358
+  },
+  "train_metrics": {
+    "epoch": 1.0,
+    "global_step": 1563
+  },
+  "original_schedule_complete": false,
+  "requested_epochs_complete": true,
+  "requested_stop_epoch": 1,
+  "original_planned_steps": 3126,
+  "training_seconds": 2593.15571975708,
+  "text_probe_max_abs_difference": 0.0,
+  "frozen_parameter_sentinels_unchanged": true,
+  "projector_changed": true,
+  "gradient_audit": {
+    "projector_grad_norm": 0.4751113951206207,
+    "llm_frozen": true,
+    "vision_frozen": true
+  },
+  "note": "Mechanics audit; separate grounding checks measure visual accuracy."
+}

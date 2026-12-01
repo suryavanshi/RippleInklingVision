@@ -1,15 +1,38 @@
 """CPU checks for preserving optimizer moments and schedules across migration."""
 import tempfile
 import unittest
+from copy import deepcopy
 from pathlib import Path
 
 import torch
 from transformers import get_cosine_schedule_with_warmup
 from hf_model.inkling import InklingProjector
 from .sharded_inkling import optimizer_for, load_optimizer
+from .training_common import validation_rounds
 
 
 class ShardedResumeTests(unittest.TestCase):
+    def test_value_seed_identity_edges_preserve_logits_and_input_gradients(self):
+        from .test_hf import HuggingFaceTests
+        from upstream.configuration_ricursive import RicursiveConfig
+        from upstream.modeling_ricursive import RicursiveForCausalLM
+        HuggingFaceTests.setUpClass()
+        original=RicursiveForCausalLM(RicursiveConfig(**HuggingFaceTests.text_config)).eval().requires_grad_(False)
+        isolated=deepcopy(original);isolated.model.fsdp_clone_value_residual=True
+        inputs=torch.randn(1,8,32,requires_grad=True)
+        other=inputs.detach().clone().requires_grad_(True)
+        first=original(inputs_embeds=inputs,use_cache=False,logits_to_keep=1).logits
+        second=isolated(inputs_embeds=other,use_cache=False,logits_to_keep=1).logits
+        torch.testing.assert_close(first,second,rtol=0,atol=0)
+        first.sum().backward();second.sum().backward()
+        torch.testing.assert_close(inputs.grad,other.grad,rtol=1e-5,atol=1e-6)
+        self.assertTrue(all(p.grad is None for p in isolated.parameters()))
+    def test_uneven_validation_runs_equal_forwards_and_counts_each_row_once(self):
+        for size in [100,128,1020]:
+            schedules=[validation_rounds(size,8,rank) for rank in range(8)]
+            self.assertEqual(len({len(rows) for rows in schedules}),1)
+            counted=[index for rows in schedules for index,valid in rows if valid]
+            self.assertEqual(sorted(counted),list(range(size)))
     def test_restores_adam_moments_and_learning_rate(self):
         torch.manual_seed(4)
         first = InklingProjector(8, 16, 12)

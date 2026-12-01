@@ -1,0 +1,626 @@
+{
+  "status": "completed",
+  "training_step": 1563,
+  "training_epoch": 1,
+  "hf_publication": "on_hold",
+  "evaluations": {
+    "1280": {
+      "path": "/work/evaluations/rippleinkling-epoch1-pixel1280-lambda-v1/report.json",
+      "metrics": [
+        {
+          "dataset": "POPE",
+          "condition": "image",
+          "samples": 128,
+          "correct": 104,
+          "restricted_choice_accuracy": 0.8125,
+          "wilson_95_interval": [
+            0.7361492727731167,
+            0.8706394797905659
+          ],
+          "median_candidate_probability_mass": 0.9987576305866241,
+          "precision": 0.7631578947368421,
+          "recall": 0.90625,
+          "f1": 0.8285714285714286,
+          "yes_ratio": 0.59375
+        },
+        {
+          "dataset": "POPE",
+          "condition": "random_projector",
+          "samples": 128,
+          "correct": 73,
+          "restricted_choice_accuracy": 0.5703125,
+          "wilson_95_interval": [
+            0.4837377469365458,
+            0.6527897223902828
+          ],
+          "median_candidate_probability_mass": 0.7481223940849304,
+          "precision": 0.5529411764705883,
+          "recall": 0.734375,
+          "f1": 0.6308724832214765,
+          "yes_ratio": 0.6640625
+        },
+        {
+          "dataset": "POPE",
+          "condition": "text_only",
+          "samples": 128,
+          "correct": 84,
+          "restricted_choice_accuracy": 0.65625,
+          "wilson_95_interval": [
+            0.5704946622111811,
+            0.7328997140706601
+          ],
+          "median_candidate_probability_mass": 0.9793484508991241,
+          "precision": 0.9545454545454546,
+          "recall": 0.328125,
+          "f1": 0.4883720930232558,
+          "yes_ratio": 0.171875
+        },
+        {
+          "dataset": "POPE",
+          "condition": "wrong_image",
+          "samples": 128,
+          "correct": 73,
+          "restricted_choice_accuracy": 0.5703125,
+          "wilson_95_interval": [
+            0.4837377469365458,
+            0.6527897223902828
+          ],
+          "median_candidate_probability_mass": 0.9988054931163788,
+          "precision": 0.5633802816901409,
+          "recall": 0.625,
+          "f1": 0.5925925925925926,
+          "yes_ratio": 0.5546875
+        },
+        {
+          "dataset": "SyntheticPerception",
+          "condition": "image",
+          "samples": 96,
+          "correct": 25,
+          "restricted_choice_accuracy": 0.2604166666666667,
+          "wilson_95_interval": [
+            0.18305777843717663,
+            0.35621242556596444
+          ],
+          "median_candidate_probability_mass": 0.9990618228912354
+        },
+        {
+          "dataset": "SyntheticPerception",
+          "condition": "random_projector",
+          "samples": 96,
+          "correct": 30,
+          "restricted_choice_accuracy": 0.3125,
+          "wilson_95_interval": [
+            0.22850817977225668,
+            0.41092067553454936
+          ],
+          "median_candidate_probability_mass": 0.9393832385540009
+        },
+        {
+          "dataset": "SyntheticPerception",
+          "condition": "text_only",
+          "samples": 96,
+          "correct": 23,
+          "restricted_choice_accuracy": 0.23958333333333334,
+          "wilson_95_interval": [
+            0.1652810553652917,
+            0.3339256881163833
+          ],
+          "median_candidate_probability_mass": 0.9808088541030884
+        },
+        {
+          "dataset": "SyntheticPerception",
+          "condition": "wrong_image",
+          "samples": 96,
+          "correct": 24,
+          "restricted_choice_accuracy": 0.25,
+          "wilson_95_interval": [
+            0.17413849417796745,
+            0.3450999795644406
+          ],
+          "median_candidate_probability_mass": 0.9990332424640656
+        },
+        {
+          "dataset": "SyntheticPerception/color",
+          "condition": "image",
+          "samples": 24,
+          "correct": 6,
+          "restricted_choice_accuracy": 0.25,
+          "wilson_95_interval": [
+            0.1199920347934233,
+            0.4489982531210644
+          ],
+          "median_candidate_probability_mass": 0.99844029545784
+        },
+        {
+          "dataset": "SyntheticPerception/color",
+          "condition": "random_projector",
+          "samples": 24,
+          "correct": 8,
+          "restricted_choice_accuracy": 0.3333333333333333,
+          "wilson_95_interval": [
+            0.17971978688379642,
+            0.5329404050591954
+          ],
+          "median_candidate_probability_mass": 0.9385896325111389
+        },
+        {
+          "dataset": "SyntheticPerception/color",
+          "condition": "text_only",
+          "samples": 24,
+          "correct": 6,
+          "restricted_choice_accuracy": 0.25,
+          "wilson_95_interval": [
+            0.1199920347934233,
+            0.4489982531210644
+          ],
+          "median_candidate_probability_mass": 0.9661665558815002
+        },
+        {
+          "dataset": "SyntheticPerception/color",
+          "condition": "wrong_image",
+          "samples": 24,
+          "correct": 5,
+          "restricted_choice_accuracy": 0.20833333333333334,
+          "wilson_95_interval": [
+            0.0924468910478809,
+            0.40470844485235474
+          ],
+          "median_candidate_probability_mass": 0.9984486401081085
+        },
+        {
+          "dataset": "SyntheticPerception/count",
+          "condition": "image",
+          "samples": 24,
+          "correct": 6,
+          "restricted_choice_accuracy": 0.25,
+          "wilson_95_interval": [
+            0.1199920347934233,
+            0.4489982531210644
+          ],
+          "median_candidate_probability_mass": 0.9993400275707245
+        },
+        {
+          "dataset": "SyntheticPerception/count",
+          "condition": "random_projector",
+          "samples": 24,
+          "correct": 8,
+          "restricted_choice_accuracy": 0.3333333333333333,
+          "wilson_95_interval": [
+            0.17971978688379642,
+            0.5329404050591954
+          ],
+          "median_candidate_probability_mass": 0.9387548267841339
+        },
+        {
+          "dataset": "SyntheticPerception/count",
+          "condition": "text_only",
+          "samples": 24,
+          "correct": 6,
+          "restricted_choice_accuracy": 0.25,
+          "wilson_95_interval": [
+            0.1199920347934233,
+            0.4489982531210644
+          ],
+          "median_candidate_probability_mass": 0.980504959821701
+        },
+        {
+          "dataset": "SyntheticPerception/count",
+          "condition": "wrong_image",
+          "samples": 24,
+          "correct": 6,
+          "restricted_choice_accuracy": 0.25,
+          "wilson_95_interval": [
+            0.1199920347934233,
+            0.4489982531210644
+          ],
+          "median_candidate_probability_mass": 0.9993319809436798
+        },
+        {
+          "dataset": "SyntheticPerception/ocr",
+          "condition": "image",
+          "samples": 24,
+          "correct": 6,
+          "restricted_choice_accuracy": 0.25,
+          "wilson_95_interval": [
+            0.1199920347934233,
+            0.4489982531210644
+          ],
+          "median_candidate_probability_mass": 0.999170184135437
+        },
+        {
+          "dataset": "SyntheticPerception/ocr",
+          "condition": "random_projector",
+          "samples": 24,
+          "correct": 8,
+          "restricted_choice_accuracy": 0.3333333333333333,
+          "wilson_95_interval": [
+            0.17971978688379642,
+            0.5329404050591954
+          ],
+          "median_candidate_probability_mass": 0.9024604856967926
+        },
+        {
+          "dataset": "SyntheticPerception/ocr",
+          "condition": "text_only",
+          "samples": 24,
+          "correct": 5,
+          "restricted_choice_accuracy": 0.20833333333333334,
+          "wilson_95_interval": [
+            0.0924468910478809,
+            0.40470844485235474
+          ],
+          "median_candidate_probability_mass": 0.9838249385356903
+        },
+        {
+          "dataset": "SyntheticPerception/ocr",
+          "condition": "wrong_image",
+          "samples": 24,
+          "correct": 6,
+          "restricted_choice_accuracy": 0.25,
+          "wilson_95_interval": [
+            0.1199920347934233,
+            0.4489982531210644
+          ],
+          "median_candidate_probability_mass": 0.99916210770607
+        },
+        {
+          "dataset": "SyntheticPerception/spatial",
+          "condition": "image",
+          "samples": 24,
+          "correct": 7,
+          "restricted_choice_accuracy": 0.2916666666666667,
+          "wilson_95_interval": [
+            0.14914460334164278,
+            0.49168063658709704
+          ],
+          "median_candidate_probability_mass": 0.9988976716995239
+        },
+        {
+          "dataset": "SyntheticPerception/spatial",
+          "condition": "random_projector",
+          "samples": 24,
+          "correct": 6,
+          "restricted_choice_accuracy": 0.25,
+          "wilson_95_interval": [
+            0.1199920347934233,
+            0.4489982531210644
+          ],
+          "median_candidate_probability_mass": 0.9733627438545227
+        },
+        {
+          "dataset": "SyntheticPerception/spatial",
+          "condition": "text_only",
+          "samples": 24,
+          "correct": 6,
+          "restricted_choice_accuracy": 0.25,
+          "wilson_95_interval": [
+            0.1199920347934233,
+            0.4489982531210644
+          ],
+          "median_candidate_probability_mass": 0.9869443476200104
+        },
+        {
+          "dataset": "SyntheticPerception/spatial",
+          "condition": "wrong_image",
+          "samples": 24,
+          "correct": 7,
+          "restricted_choice_accuracy": 0.2916666666666667,
+          "wilson_95_interval": [
+            0.14914460334164278,
+            0.49168063658709704
+          ],
+          "median_candidate_probability_mass": 0.9988805651664734
+        }
+      ]
+    },
+    "448": {
+      "path": "/work/evaluations/rippleinkling-epoch1-pixel448-lambda-v1/report.json",
+      "metrics": [
+        {
+          "dataset": "POPE",
+          "condition": "image",
+          "samples": 128,
+          "correct": 97,
+          "restricted_choice_accuracy": 0.7578125,
+          "wilson_95_interval": [
+            0.6767870437261757,
+            0.8238136771388623
+          ],
+          "median_candidate_probability_mass": 0.9989960491657257,
+          "precision": 0.6896551724137931,
+          "recall": 0.9375,
+          "f1": 0.7947019867549668,
+          "yes_ratio": 0.6796875
+        },
+        {
+          "dataset": "POPE",
+          "condition": "random_projector",
+          "samples": 128,
+          "correct": 82,
+          "restricted_choice_accuracy": 0.640625,
+          "wilson_95_interval": [
+            0.5545209239708031,
+            0.718534014682854
+          ],
+          "median_candidate_probability_mass": 0.931713730096817,
+          "precision": 0.6956521739130435,
+          "recall": 0.5,
+          "f1": 0.5818181818181818,
+          "yes_ratio": 0.359375
+        },
+        {
+          "dataset": "POPE",
+          "condition": "text_only",
+          "samples": 128,
+          "correct": 84,
+          "restricted_choice_accuracy": 0.65625,
+          "wilson_95_interval": [
+            0.5704946622111811,
+            0.7328997140706601
+          ],
+          "median_candidate_probability_mass": 0.9793484508991241,
+          "precision": 0.9545454545454546,
+          "recall": 0.328125,
+          "f1": 0.4883720930232558,
+          "yes_ratio": 0.171875
+        },
+        {
+          "dataset": "POPE",
+          "condition": "wrong_image",
+          "samples": 128,
+          "correct": 71,
+          "restricted_choice_accuracy": 0.5546875,
+          "wilson_95_interval": [
+            0.46824182376346457,
+            0.6379462079351798
+          ],
+          "median_candidate_probability_mass": 0.9990148544311523,
+          "precision": 0.5443037974683544,
+          "recall": 0.671875,
+          "f1": 0.6013986013986014,
+          "yes_ratio": 0.6171875
+        },
+        {
+          "dataset": "SyntheticPerception",
+          "condition": "image",
+          "samples": 96,
+          "correct": 25,
+          "restricted_choice_accuracy": 0.2604166666666667,
+          "wilson_95_interval": [
+            0.18305777843717663,
+            0.35621242556596444
+          ],
+          "median_candidate_probability_mass": 0.9990537166595459
+        },
+        {
+          "dataset": "SyntheticPerception",
+          "condition": "random_projector",
+          "samples": 96,
+          "correct": 30,
+          "restricted_choice_accuracy": 0.3125,
+          "wilson_95_interval": [
+            0.22850817977225668,
+            0.41092067553454936
+          ],
+          "median_candidate_probability_mass": 0.9583936631679535
+        },
+        {
+          "dataset": "SyntheticPerception",
+          "condition": "text_only",
+          "samples": 96,
+          "correct": 23,
+          "restricted_choice_accuracy": 0.23958333333333334,
+          "wilson_95_interval": [
+            0.1652810553652917,
+            0.3339256881163833
+          ],
+          "median_candidate_probability_mass": 0.9808088541030884
+        },
+        {
+          "dataset": "SyntheticPerception",
+          "condition": "wrong_image",
+          "samples": 96,
+          "correct": 23,
+          "restricted_choice_accuracy": 0.23958333333333334,
+          "wilson_95_interval": [
+            0.1652810553652917,
+            0.3339256881163833
+          ],
+          "median_candidate_probability_mass": 0.9990503191947937
+        },
+        {
+          "dataset": "SyntheticPerception/color",
+          "condition": "image",
+          "samples": 24,
+          "correct": 6,
+          "restricted_choice_accuracy": 0.25,
+          "wilson_95_interval": [
+            0.1199920347934233,
+            0.4489982531210644
+          ],
+          "median_candidate_probability_mass": 0.998557448387146
+        },
+        {
+          "dataset": "SyntheticPerception/color",
+          "condition": "random_projector",
+          "samples": 24,
+          "correct": 7,
+          "restricted_choice_accuracy": 0.2916666666666667,
+          "wilson_95_interval": [
+            0.14914460334164278,
+            0.49168063658709704
+          ],
+          "median_candidate_probability_mass": 0.96073317527771
+        },
+        {
+          "dataset": "SyntheticPerception/color",
+          "condition": "text_only",
+          "samples": 24,
+          "correct": 6,
+          "restricted_choice_accuracy": 0.25,
+          "wilson_95_interval": [
+            0.1199920347934233,
+            0.4489982531210644
+          ],
+          "median_candidate_probability_mass": 0.9661665558815002
+        },
+        {
+          "dataset": "SyntheticPerception/color",
+          "condition": "wrong_image",
+          "samples": 24,
+          "correct": 5,
+          "restricted_choice_accuracy": 0.20833333333333334,
+          "wilson_95_interval": [
+            0.0924468910478809,
+            0.40470844485235474
+          ],
+          "median_candidate_probability_mass": 0.9985657930374146
+        },
+        {
+          "dataset": "SyntheticPerception/count",
+          "condition": "image",
+          "samples": 24,
+          "correct": 6,
+          "restricted_choice_accuracy": 0.25,
+          "wilson_95_interval": [
+            0.1199920347934233,
+            0.4489982531210644
+          ],
+          "median_candidate_probability_mass": 0.9993288516998291
+        },
+        {
+          "dataset": "SyntheticPerception/count",
+          "condition": "random_projector",
+          "samples": 24,
+          "correct": 7,
+          "restricted_choice_accuracy": 0.2916666666666667,
+          "wilson_95_interval": [
+            0.14914460334164278,
+            0.49168063658709704
+          ],
+          "median_candidate_probability_mass": 0.9524973928928375
+        },
+        {
+          "dataset": "SyntheticPerception/count",
+          "condition": "text_only",
+          "samples": 24,
+          "correct": 6,
+          "restricted_choice_accuracy": 0.25,
+          "wilson_95_interval": [
+            0.1199920347934233,
+            0.4489982531210644
+          ],
+          "median_candidate_probability_mass": 0.980504959821701
+        },
+        {
+          "dataset": "SyntheticPerception/count",
+          "condition": "wrong_image",
+          "samples": 24,
+          "correct": 6,
+          "restricted_choice_accuracy": 0.25,
+          "wilson_95_interval": [
+            0.1199920347934233,
+            0.4489982531210644
+          ],
+          "median_candidate_probability_mass": 0.9993176758289337
+        },
+        {
+          "dataset": "SyntheticPerception/ocr",
+          "condition": "image",
+          "samples": 24,
+          "correct": 7,
+          "restricted_choice_accuracy": 0.2916666666666667,
+          "wilson_95_interval": [
+            0.14914460334164278,
+            0.49168063658709704
+          ],
+          "median_candidate_probability_mass": 0.9991149306297302
+        },
+        {
+          "dataset": "SyntheticPerception/ocr",
+          "condition": "random_projector",
+          "samples": 24,
+          "correct": 10,
+          "restricted_choice_accuracy": 0.4166666666666667,
+          "wilson_95_interval": [
+            0.24467347246538232,
+            0.6116566235061137
+          ],
+          "median_candidate_probability_mass": 0.9570635259151459
+        },
+        {
+          "dataset": "SyntheticPerception/ocr",
+          "condition": "text_only",
+          "samples": 24,
+          "correct": 5,
+          "restricted_choice_accuracy": 0.20833333333333334,
+          "wilson_95_interval": [
+            0.0924468910478809,
+            0.40470844485235474
+          ],
+          "median_candidate_probability_mass": 0.9838249385356903
+        },
+        {
+          "dataset": "SyntheticPerception/ocr",
+          "condition": "wrong_image",
+          "samples": 24,
+          "correct": 6,
+          "restricted_choice_accuracy": 0.25,
+          "wilson_95_interval": [
+            0.1199920347934233,
+            0.4489982531210644
+          ],
+          "median_candidate_probability_mass": 0.9991044402122498
+        },
+        {
+          "dataset": "SyntheticPerception/spatial",
+          "condition": "image",
+          "samples": 24,
+          "correct": 6,
+          "restricted_choice_accuracy": 0.25,
+          "wilson_95_interval": [
+            0.1199920347934233,
+            0.4489982531210644
+          ],
+          "median_candidate_probability_mass": 0.9989741444587708
+        },
+        {
+          "dataset": "SyntheticPerception/spatial",
+          "condition": "random_projector",
+          "samples": 24,
+          "correct": 6,
+          "restricted_choice_accuracy": 0.25,
+          "wilson_95_interval": [
+            0.1199920347934233,
+            0.4489982531210644
+          ],
+          "median_candidate_probability_mass": 0.9841176569461823
+        },
+        {
+          "dataset": "SyntheticPerception/spatial",
+          "condition": "text_only",
+          "samples": 24,
+          "correct": 6,
+          "restricted_choice_accuracy": 0.25,
+          "wilson_95_interval": [
+            0.1199920347934233,
+            0.4489982531210644
+          ],
+          "median_candidate_probability_mass": 0.9869443476200104
+        },
+        {
+          "dataset": "SyntheticPerception/spatial",
+          "condition": "wrong_image",
+          "samples": 24,
+          "correct": 6,
+          "restricted_choice_accuracy": 0.25,
+          "wilson_95_interval": [
+            0.1199920347934233,
+            0.4489982531210644
+          ],
+          "median_candidate_probability_mass": 0.9989851415157318
+        }
+      ]
+    }
+  }
+}

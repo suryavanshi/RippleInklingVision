@@ -35,6 +35,7 @@ def main():
     reference = deepcopy(original).to(device)
     original.llm.model.embed_tokens.to(device); original.llm.lm_head.to(device)
     original.llm.gradient_checkpointing_enable(gradient_checkpointing_kwargs={'use_reentrant': False})
+    original.llm.model.fsdp_clone_value_residual=True
     original.llm.model = FSDP(original.llm.model, device_id=device,
         auto_wrap_policy=partial(transformer_auto_wrap_policy, transformer_layer_cls={RicursiveDecoderLayer}),
         ignored_modules=[original.llm.model.embed_tokens], use_orig_params=False,

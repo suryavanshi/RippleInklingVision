@@ -26,6 +26,8 @@ def main():
     parser.add_argument('--repo-id', default='suryavanshi/RippleInkling-65B')
     parser.add_argument('--dry-run', action='store_true')
     args = parser.parse_args()
+    if not args.dry_run and os.environ.get('RIPPLE_ALLOW_HF_UPLOAD') != '1':
+        raise RuntimeError('Hugging Face publication is on hold. Re-enable only after new explicit user authorization.')
     report = json.loads((args.run / 'report.json').read_text())
     exported = json.loads((args.model / 'EXPORT_COMPLETE.json').read_text())
     assert report['passed'] and report['train_metrics']['epoch'] == 2.

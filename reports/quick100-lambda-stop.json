@@ -1,0 +1,11 @@
+{
+  "requested_at": "2026-11-30T00:12:52.329379+00:00",
+  "instance_id": "fa46667241d946f6ad690c4403dc5768",
+  "reason": "100-image evaluation completed and text reports safely retrieved",
+  "termination_requested": true,
+  "verified_at": "2026-11-30T00:15:20.198343+00:00",
+  "remaining_instances": [],
+  "evaluation_instance_active": false,
+  "instance_status": "terminated",
+  "all_evaluation_resources_stopped": true
+}

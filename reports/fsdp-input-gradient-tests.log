@@ -1,0 +1,9 @@
+test_rejects_changed_optimizer_parameter_order (vision_tools.test_sharded.ShardedResumeTests.test_rejects_changed_optimizer_parameter_order) ... ok
+test_restores_adam_moments_and_learning_rate (vision_tools.test_sharded.ShardedResumeTests.test_restores_adam_moments_and_learning_rate) ... ok
+test_uneven_validation_runs_equal_forwards_and_counts_each_row_once (vision_tools.test_sharded.ShardedResumeTests.test_uneven_validation_runs_equal_forwards_and_counts_each_row_once) ... ok
+test_value_seed_identity_edges_preserve_logits_and_input_gradients (vision_tools.test_sharded.ShardedResumeTests.test_value_seed_identity_edges_preserve_logits_and_input_gradients) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.064s
+
+OK

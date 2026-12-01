@@ -21,8 +21,8 @@ finish() {
     python - <<'PY'
 import json,os
 from lambda_cloud import request
-result=request('instance-operations/terminate',{'instance_ids':[os.environ['LAMBDA_INSTANCE_ID']]})
-print(json.dumps({'self_termination_requested':True,'result':result}),flush=True)
+request('instance-operations/terminate',{'instance_ids':[os.environ['LAMBDA_INSTANCE_ID']]})
+print(json.dumps({'self_termination_requested':True}),flush=True)
 PY
   else
     echo 'Backup failed; instance retained for recovery and is still billed.' >&2
@@ -34,24 +34,24 @@ trap finish EXIT
 python - <<'PY'
 import json,torch
 assert torch.cuda.is_available(), 'Pinned CUDA runtime is incompatible with the instance driver'
-assert torch.cuda.device_count()==4, 'This launch requires four GPUs'
+count=torch.cuda.device_count()
+assert count in [2,4,8], 'This launch requires 2, 4 or 8 GPUs'
 assert torch.cuda.is_bf16_supported()
-assert all(torch.cuda.get_device_properties(i).total_memory > 75*2**30 for i in range(4))
+assert all(torch.cuda.get_device_properties(i).total_memory/2**30 > 120.7/count+10 for i in range(count))
 print(json.dumps({'cuda_preflight':'passed','torch':torch.__version__,'cuda':torch.version.cuda,
-                  'gpus':[torch.cuda.get_device_name(i) for i in range(4)]}),flush=True)
+                  'gpus':[torch.cuda.get_device_name(i) for i in range(count)]}),flush=True)
 PY
 python -m vision_tools.migrate_modal
 task_model=$(python -c "import json; print(json.load(open('/work/lambda-migration.json'))['model'])")
 task_resume=$(python -c "import json; print(json.load(open('/work/lambda-migration.json'))['checkpoint'])")
 task_gpus=$(python -c 'import torch; print(torch.cuda.device_count())')
-test "$task_gpus" -eq 4
 
-python -m unittest vision_tools.test_inkling vision_tools.test_diverse vision_tools.test_sharded vision_tools.test_publication -v
-torchrun --standalone --nproc_per_node=4 -m vision_tools.test_fsdp_gpu
-torchrun --standalone --nproc_per_node=4 -m vision_tools.train_inkling_sharded \
+python -m unittest vision_tools.test_inkling vision_tools.test_diverse vision_tools.test_sharded vision_tools.test_publication vision_tools.test_quick_eval -v
+torchrun --standalone --nproc_per_node="$task_gpus" -m vision_tools.test_fsdp_gpu
+torchrun --standalone --nproc_per_node="$task_gpus" -m vision_tools.train_inkling_sharded \
   --model "$task_model" --resume "$task_resume" --profile-only
 timeout --signal=TERM --kill-after=90s 24h \
-  torchrun --standalone --nproc_per_node=4 -m vision_tools.train_inkling_sharded \
+  torchrun --standalone --nproc_per_node="$task_gpus" -m vision_tools.train_inkling_sharded \
   --model "$task_model" --resume "$task_resume"
 python -m vision_tools.finalize_inkling --model "$task_model" --run "$task_run" --storage-provider lambda
 python -m vision_tools.evaluate_grounding --model /checkpoints/RippleInkling-65B \
@@ -60,4 +60,4 @@ python -m vision_tools.evaluate_grounding --model /checkpoints/RippleInkling-65B
 python -m vision_tools.evaluate_grounding --model /checkpoints/RippleInkling-65B \
   --checkpoint /checkpoints/RippleInkling-65B-archive --run rippleinkling-budget1024 \
   --image-token-budget 1024 --max-long-side 1280 --model-parallel --batch-size 2
-python -m vision_tools.publish_hf
+echo 'Training, export and evaluation completed. Hugging Face publication is on hold at user request.'

@@ -1,0 +1,420 @@
+{
+  "training_step": 900,
+  "training_complete": false,
+  "samples": 100,
+  "scored_conditions": 400,
+  "image_budget": 1024,
+  "max_long_side": 1280,
+  "selection_sha256": "6730c8bd9234c4c0eeab14dcca41fbf8e322477c150a7c0f9d16265fc88d7cc8",
+  "data_sha256": "b180e12e1023b0a54ee90d93ce0a321cc3fd3473a6c4ab30983c81ec4cb0c212",
+  "metrics": [
+    {
+      "dataset": "POPE",
+      "condition": "image",
+      "correct": 44,
+      "samples": 60,
+      "restricted_choice_accuracy": 0.7333333333333333
+    },
+    {
+      "dataset": "POPE",
+      "condition": "random_projector",
+      "correct": 30,
+      "samples": 60,
+      "restricted_choice_accuracy": 0.5
+    },
+    {
+      "dataset": "POPE",
+      "condition": "text_only",
+      "correct": 37,
+      "samples": 60,
+      "restricted_choice_accuracy": 0.6166666666666667
+    },
+    {
+      "dataset": "POPE",
+      "condition": "wrong_image",
+      "correct": 33,
+      "samples": 60,
+      "restricted_choice_accuracy": 0.55
+    },
+    {
+      "dataset": "SyntheticPerception",
+      "condition": "image",
+      "correct": 10,
+      "samples": 40,
+      "restricted_choice_accuracy": 0.25
+    },
+    {
+      "dataset": "SyntheticPerception",
+      "condition": "random_projector",
+      "correct": 10,
+      "samples": 40,
+      "restricted_choice_accuracy": 0.25
+    },
+    {
+      "dataset": "SyntheticPerception",
+      "condition": "text_only",
+      "correct": 7,
+      "samples": 40,
+      "restricted_choice_accuracy": 0.175
+    },
+    {
+      "dataset": "SyntheticPerception",
+      "condition": "wrong_image",
+      "correct": 7,
+      "samples": 40,
+      "restricted_choice_accuracy": 0.175
+    },
+    {
+      "dataset": "SyntheticPerception/color",
+      "condition": "image",
+      "correct": 3,
+      "samples": 10,
+      "restricted_choice_accuracy": 0.3
+    },
+    {
+      "dataset": "SyntheticPerception/color",
+      "condition": "random_projector",
+      "correct": 2,
+      "samples": 10,
+      "restricted_choice_accuracy": 0.2
+    },
+    {
+      "dataset": "SyntheticPerception/color",
+      "condition": "text_only",
+      "correct": 2,
+      "samples": 10,
+      "restricted_choice_accuracy": 0.2
+    },
+    {
+      "dataset": "SyntheticPerception/color",
+      "condition": "wrong_image",
+      "correct": 2,
+      "samples": 10,
+      "restricted_choice_accuracy": 0.2
+    },
+    {
+      "dataset": "SyntheticPerception/count",
+      "condition": "image",
+      "correct": 3,
+      "samples": 10,
+      "restricted_choice_accuracy": 0.3
+    },
+    {
+      "dataset": "SyntheticPerception/count",
+      "condition": "random_projector",
+      "correct": 3,
+      "samples": 10,
+      "restricted_choice_accuracy": 0.3
+    },
+    {
+      "dataset": "SyntheticPerception/count",
+      "condition": "text_only",
+      "correct": 2,
+      "samples": 10,
+      "restricted_choice_accuracy": 0.2
+    },
+    {
+      "dataset": "SyntheticPerception/count",
+      "condition": "wrong_image",
+      "correct": 2,
+      "samples": 10,
+      "restricted_choice_accuracy": 0.2
+    },
+    {
+      "dataset": "SyntheticPerception/ocr",
+      "condition": "image",
+      "correct": 2,
+      "samples": 10,
+      "restricted_choice_accuracy": 0.2
+    },
+    {
+      "dataset": "SyntheticPerception/ocr",
+      "condition": "random_projector",
+      "correct": 2,
+      "samples": 10,
+      "restricted_choice_accuracy": 0.2
+    },
+    {
+      "dataset": "SyntheticPerception/ocr",
+      "condition": "text_only",
+      "correct": 1,
+      "samples": 10,
+      "restricted_choice_accuracy": 0.1
+    },
+    {
+      "dataset": "SyntheticPerception/ocr",
+      "condition": "wrong_image",
+      "correct": 2,
+      "samples": 10,
+      "restricted_choice_accuracy": 0.2
+    },
+    {
+      "dataset": "SyntheticPerception/spatial",
+      "condition": "image",
+      "correct": 2,
+      "samples": 10,
+      "restricted_choice_accuracy": 0.2
+    },
+    {
+      "dataset": "SyntheticPerception/spatial",
+      "condition": "random_projector",
+      "correct": 3,
+      "samples": 10,
+      "restricted_choice_accuracy": 0.3
+    },
+    {
+      "dataset": "SyntheticPerception/spatial",
+      "condition": "text_only",
+      "correct": 2,
+      "samples": 10,
+      "restricted_choice_accuracy": 0.2
+    },
+    {
+      "dataset": "SyntheticPerception/spatial",
+      "condition": "wrong_image",
+      "correct": 1,
+      "samples": 10,
+      "restricted_choice_accuracy": 0.1
+    }
+  ],
+  "paired_comparisons": [
+    {
+      "dataset": "POPE",
+      "control": "wrong_image",
+      "samples": 60,
+      "accuracy_difference": 0.18333333333333332,
+      "paired_bootstrap_95_interval": [
+        0.05,
+        0.31666666666666665
+      ],
+      "wins": 16,
+      "losses": 5,
+      "exact_mcnemar_p": 0.026603698730468785
+    },
+    {
+      "dataset": "POPE",
+      "control": "text_only",
+      "samples": 60,
+      "accuracy_difference": 0.11666666666666667,
+      "paired_bootstrap_95_interval": [
+        -0.08333333333333333,
+        0.31666666666666665
+      ],
+      "wins": 22,
+      "losses": 15,
+      "exact_mcnemar_p": 0.32400860008783644
+    },
+    {
+      "dataset": "POPE",
+      "control": "random_projector",
+      "samples": 60,
+      "accuracy_difference": 0.23333333333333334,
+      "paired_bootstrap_95_interval": [
+        0.11666666666666667,
+        0.3504166666666644
+      ],
+      "wins": 17,
+      "losses": 3,
+      "exact_mcnemar_p": 0.002576828002929684
+    },
+    {
+      "dataset": "SyntheticPerception",
+      "control": "wrong_image",
+      "samples": 40,
+      "accuracy_difference": 0.075,
+      "paired_bootstrap_95_interval": [
+        0.0,
+        0.175
+      ],
+      "wins": 3,
+      "losses": 0,
+      "exact_mcnemar_p": 0.25000000000000006
+    },
+    {
+      "dataset": "SyntheticPerception",
+      "control": "text_only",
+      "samples": 40,
+      "accuracy_difference": 0.075,
+      "paired_bootstrap_95_interval": [
+        -0.025,
+        0.175
+      ],
+      "wins": 4,
+      "losses": 1,
+      "exact_mcnemar_p": 0.37500000000000044
+    },
+    {
+      "dataset": "SyntheticPerception",
+      "control": "random_projector",
+      "samples": 40,
+      "accuracy_difference": 0.0,
+      "paired_bootstrap_95_interval": [
+        -0.175,
+        0.175
+      ],
+      "wins": 7,
+      "losses": 7,
+      "exact_mcnemar_p": 1.0
+    },
+    {
+      "dataset": "SyntheticPerception/color",
+      "control": "wrong_image",
+      "samples": 10,
+      "accuracy_difference": 0.1,
+      "paired_bootstrap_95_interval": [
+        0.0,
+        0.3
+      ],
+      "wins": 1,
+      "losses": 0,
+      "exact_mcnemar_p": 1.0
+    },
+    {
+      "dataset": "SyntheticPerception/color",
+      "control": "text_only",
+      "samples": 10,
+      "accuracy_difference": 0.1,
+      "paired_bootstrap_95_interval": [
+        0.0,
+        0.3
+      ],
+      "wins": 1,
+      "losses": 0,
+      "exact_mcnemar_p": 1.0
+    },
+    {
+      "dataset": "SyntheticPerception/color",
+      "control": "random_projector",
+      "samples": 10,
+      "accuracy_difference": 0.1,
+      "paired_bootstrap_95_interval": [
+        -0.2,
+        0.4
+      ],
+      "wins": 2,
+      "losses": 1,
+      "exact_mcnemar_p": 1.0
+    },
+    {
+      "dataset": "SyntheticPerception/count",
+      "control": "wrong_image",
+      "samples": 10,
+      "accuracy_difference": 0.1,
+      "paired_bootstrap_95_interval": [
+        0.0,
+        0.3
+      ],
+      "wins": 1,
+      "losses": 0,
+      "exact_mcnemar_p": 1.0
+    },
+    {
+      "dataset": "SyntheticPerception/count",
+      "control": "text_only",
+      "samples": 10,
+      "accuracy_difference": 0.1,
+      "paired_bootstrap_95_interval": [
+        0.0,
+        0.3
+      ],
+      "wins": 1,
+      "losses": 0,
+      "exact_mcnemar_p": 1.0
+    },
+    {
+      "dataset": "SyntheticPerception/count",
+      "control": "random_projector",
+      "samples": 10,
+      "accuracy_difference": 0.0,
+      "paired_bootstrap_95_interval": [
+        -0.5,
+        0.5
+      ],
+      "wins": 3,
+      "losses": 3,
+      "exact_mcnemar_p": 1.0
+    },
+    {
+      "dataset": "SyntheticPerception/ocr",
+      "control": "wrong_image",
+      "samples": 10,
+      "accuracy_difference": 0.0,
+      "paired_bootstrap_95_interval": [
+        0.0,
+        0.0
+      ],
+      "wins": 0,
+      "losses": 0,
+      "exact_mcnemar_p": 1.0
+    },
+    {
+      "dataset": "SyntheticPerception/ocr",
+      "control": "text_only",
+      "samples": 10,
+      "accuracy_difference": 0.1,
+      "paired_bootstrap_95_interval": [
+        0.0,
+        0.3
+      ],
+      "wins": 1,
+      "losses": 0,
+      "exact_mcnemar_p": 1.0
+    },
+    {
+      "dataset": "SyntheticPerception/ocr",
+      "control": "random_projector",
+      "samples": 10,
+      "accuracy_difference": 0.0,
+      "paired_bootstrap_95_interval": [
+        -0.3,
+        0.3
+      ],
+      "wins": 1,
+      "losses": 1,
+      "exact_mcnemar_p": 1.0
+    },
+    {
+      "dataset": "SyntheticPerception/spatial",
+      "control": "wrong_image",
+      "samples": 10,
+      "accuracy_difference": 0.1,
+      "paired_bootstrap_95_interval": [
+        0.0,
+        0.3
+      ],
+      "wins": 1,
+      "losses": 0,
+      "exact_mcnemar_p": 1.0
+    },
+    {
+      "dataset": "SyntheticPerception/spatial",
+      "control": "text_only",
+      "samples": 10,
+      "accuracy_difference": 0.0,
+      "paired_bootstrap_95_interval": [
+        -0.3,
+        0.3
+      ],
+      "wins": 1,
+      "losses": 1,
+      "exact_mcnemar_p": 1.0
+    },
+    {
+      "dataset": "SyntheticPerception/spatial",
+      "control": "random_projector",
+      "samples": 10,
+      "accuracy_difference": -0.1,
+      "paired_bootstrap_95_interval": [
+        -0.4,
+        0.2
+      ],
+      "wins": 1,
+      "losses": 2,
+      "exact_mcnemar_p": 1.0
+    }
+  ],
+  "runtime": "native_frozen_fsdp",
+  "world_size": 8,
+  "seconds": 59.15283751487732,
+  "note": "Repeated fixed development subset; next-token restricted choices, not official benchmark scores."
+}

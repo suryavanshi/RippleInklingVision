@@ -34,6 +34,11 @@ sudo rmdir /opt/ripple
 sudo ln -s "$task_root" /opt/ripple
 python3 -m venv .venv
 .venv/bin/python -m pip install --upgrade pip
-.venv/bin/python -m pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cu128
+task_cuda=cu126
+task_gpu_name=$(nvidia-smi -i 0 --query-gpu=name --format=csv,noheader)
+if [[ "$task_gpu_name" == *B200* ]]; then task_cuda=cu128; fi
+.venv/bin/python -m pip install torch==2.8.0 --index-url "https://download.pytorch.org/whl/$task_cuda"
 .venv/bin/python -m pip install -r lambda/requirements.txt
+if [ "${RIPPLE_LAMBDA_TASK:-training}" = quick100 ]; then exec bash lambda/evaluate.sh; fi
+if [ "${RIPPLE_LAMBDA_TASK:-training}" = docvqa100 ]; then exec bash lambda/docvqa.sh; fi
 exec bash lambda/run.sh

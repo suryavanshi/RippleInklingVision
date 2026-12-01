@@ -3,7 +3,23 @@
 This directory contains the standalone model, Inkling image processor and
 remote-code dependencies. The complete model will be published as
 [suryavanshi/RippleInkling-65B](https://huggingface.co/suryavanshi/RippleInkling-65B)
-after training and evaluation complete.
+after completed training/evaluation and a new user instruction authorizing upload.
+Publication is currently on hold; the Hub model repository has not been created.
+
+
+The requested one-epoch run completed at step 1,563. Full validation loss was
+**1.1538** (1,020 QAs). At the native 1280px cap, the 224-image diagnostic scored
+**104/128 POPE (81.3%)** and **25/96 synthetic perception (26.0%)**. Synthetic
+perception remains near chance. These are restricted-choice diagnostics;
+[full reports and controls](../README.md#evaluation) are in the training repo.
+The checkpoint is backed up; these results do not imply a published HF model.
+
+
+The separate 100-question DocVQA validation diagnostic scored **14.60 ANLS**
+and **8/100 exact matches**, versus **11.57 ANLS / 7/100** with wrong documents.
+Document reading remains weak. The text-only control mostly exhausted the
+64-token budget on reasoning and is not a clean final-answer baseline.
+[DocVQA protocol, controls and reports](../README.md#docvqa-short-answer-evaluation).
 
 Source and training instructions:
 [suryavanshi/RippleInklingVision](https://github.com/suryavanshi/RippleInklingVision).

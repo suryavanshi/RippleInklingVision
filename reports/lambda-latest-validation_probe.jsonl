@@ -1,0 +1,7 @@
+{"step": 800, "probe_loss": 1.2436345602918664, "initial_probe_loss": 1.2637101766267733, "samples": 128}
+{"step": 900, "probe_loss": 1.2176575033736299, "initial_probe_loss": 1.2637101766267733, "samples": 128}
+{"step": 1000, "probe_loss": 1.228516304947334, "initial_probe_loss": 1.2637101766267733, "samples": 128}
+{"step": 1100, "probe_loss": 1.217682894968675, "initial_probe_loss": 1.2637101766267733, "samples": 128}
+{"step": 1200, "probe_loss": 1.1923305720456483, "initial_probe_loss": 1.2637101766267733, "samples": 128}
+{"step": 1300, "probe_loss": 1.1721541644337776, "initial_probe_loss": 1.2637101766267733, "samples": 128}
+{"step": 1400, "probe_loss": 1.1722953675816825, "initial_probe_loss": 1.2637101766267733, "samples": 128}

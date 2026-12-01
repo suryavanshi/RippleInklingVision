@@ -1,0 +1,11 @@
+{
+  "passed": true,
+  "gpu": "NVIDIA A100-SXM4-40GB",
+  "world_size": 8,
+  "microbatch_size": 1,
+  "loss": 0.5218381881713867,
+  "projector_grad_norm": 1.037990689277649,
+  "peak_gpu_gib": 24.666351318359375,
+  "samples_per_second": 0.7697733215386564,
+  "note": "Full-budget synthetic forward/backward; no optimizer update; frozen towers unchanged."
+}

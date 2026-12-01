@@ -1,0 +1,16 @@
+{
+  "status": "booting",
+  "request": {
+    "region_name": "us-south-2",
+    "instance_type_name": "gpu_4x_a100",
+    "ssh_key_names": [
+      "mojo"
+    ],
+    "name": "ripple-inkling-quick100"
+  },
+  "hourly_usd": 7.96,
+  "requested_at": "2026-11-29T23:48:54.922835+00:00",
+  "instance_ids": [
+    "fa46667241d946f6ad690c4403dc5768"
+  ]
+}

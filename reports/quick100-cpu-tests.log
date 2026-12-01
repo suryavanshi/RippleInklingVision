@@ -1,0 +1,7 @@
+test_meta_assembly_reuses_weights_and_preserves_logits (vision_tools.test_quick_eval.QuickEvalTests.test_meta_assembly_reuses_weights_and_preserves_logits) ... ok
+test_subset_is_balanced_deterministic_and_preserves_full_indices (vision_tools.test_quick_eval.QuickEvalTests.test_subset_is_balanced_deterministic_and_preserves_full_indices) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.059s
+
+OK

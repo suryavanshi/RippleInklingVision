@@ -694,13 +694,19 @@ class RicursiveModel(RicursivePreTrainedModel):
             if output_hidden_states:
                 all_hidden_states += (hidden_states,)
 
+            # A separate identity edge lets frozen FSDP blocks reshard promptly
+            # while preserving all gradients through the shared value seed.
+            layer_value_residual = value_residual
+            if value_residual is not None and getattr(self, "fsdp_clone_value_residual", False):
+                layer_value_residual = value_residual.clone()
+
             if checkpointing:
                 # Pass the value-residual seed as an input too, so gradients
                 # through the embedding path survive reentrant checkpointing.
                 layer_outputs = self._gradient_checkpointing_func(
                     partial(layer.__call__, **kwargs), hidden_states, causal_mask,
                     position_ids, None, output_attentions, False, cache_position,
-                    value_residual,
+                    layer_value_residual,
                 )
             else:
                 layer_outputs = layer(
@@ -711,7 +717,7 @@ class RicursiveModel(RicursivePreTrainedModel):
                     output_attentions=output_attentions,
                     use_cache=use_cache,
                     cache_position=cache_position,
-                    value_residual=value_residual,
+                    value_residual=layer_value_residual,
                     **kwargs,
                 )
             hidden_states = layer_outputs[0]

@@ -1,0 +1,34 @@
+{
+  "status": "completed",
+  "completed": 300,
+  "total": 300,
+  "metrics": {
+    "image": {
+      "samples": 100,
+      "anls": 14.595634920634923,
+      "exact_match_correct": 8,
+      "exact_match": 8.0,
+      "mean_generated_tokens": 5.69,
+      "hit_token_limit": 1,
+      "empty_predictions": 0
+    },
+    "wrong_image": {
+      "samples": 100,
+      "anls": 11.573809523809523,
+      "exact_match_correct": 7,
+      "exact_match": 7.000000000000001,
+      "mean_generated_tokens": 5.43,
+      "hit_token_limit": 0,
+      "empty_predictions": 0
+    },
+    "text_only": {
+      "samples": 100,
+      "anls": 0.0,
+      "exact_match_correct": 0,
+      "exact_match": 0.0,
+      "mean_generated_tokens": 63.46,
+      "hit_token_limit": 99,
+      "empty_predictions": 0
+    }
+  }
+}

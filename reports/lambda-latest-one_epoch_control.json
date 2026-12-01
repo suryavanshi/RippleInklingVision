@@ -1,0 +1,9 @@
+{
+  "requested_stop_epoch": 1,
+  "requested_stop_step": 1563,
+  "cutover_checkpoint": "/work/runs/sft-inkling2-lambda-100k-1024-v1/checkpoint-1500",
+  "status": "ready_to_resume_one_epoch",
+  "original_wrapper_pid": 3887,
+  "original_timeout_pid": 6131,
+  "cutover_time_unix": 1796028706.2160234
+}

@@ -1,0 +1,8 @@
+{
+  "global_step": 1563,
+  "max_steps": 3126,
+  "epoch": 1.0,
+  "train_batch_size": 1,
+  "global_batch": 64,
+  "runtime": "native_torch_fsdp_frozen_decoder_ddp_projector"
+}

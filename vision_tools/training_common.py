@@ -5,6 +5,12 @@ import torch
 from .data import QADataset
 
 
+def validation_rounds(length,world,rank):
+    if length<1 or world<1 or not 0<=rank<world:raise ValueError('Invalid validation geometry')
+    return [(index if index<length else 0,index<length)
+            for index in range(rank,math.ceil(length/world)*world,world)]
+
+
 def fingerprint(module):
     digest = hashlib.sha256()
     for name, parameter in module.named_parameters():

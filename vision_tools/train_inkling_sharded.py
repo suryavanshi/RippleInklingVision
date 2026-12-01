@@ -20,7 +20,7 @@ from .data import Collator, encode
 from .diverse_recipe import ROOT, REVISIONS
 from .reference_protocol import sha256
 from .sharded_inkling import load, load_optimizer, optimizer_for
-from .training_common import fingerprint, text_probe, LengthAwareDataset
+from .training_common import fingerprint, text_probe, LengthAwareDataset, validation_rounds
 
 RUN = Path('/work/runs/sft-inkling2-lambda-100k-1024-v1')
 
@@ -35,14 +35,15 @@ def scalar_mean(value, device):
 def evaluate(model, dataset, collator, device):
     # Every rank executes exactly the same number of FSDP forwards.
     world = dist.get_world_size()
-    assert len(dataset) % world == 0
-    indices = range(dist.get_rank(), len(dataset), world)
+    indices = validation_rounds(len(dataset),world,dist.get_rank())
     model.eval()
     total = 0.
-    for index in indices:
+    for index,valid in indices:
+        # Pad the forward schedule, but never count duplicated dummy examples.
         batch = {key: value.to(device) for key, value in collator([dataset[index]]).items()}
-        with torch.autocast('cuda', dtype=torch.bfloat16): total += model(**batch)['loss'].item()
-    return scalar_mean(total / len(indices), device)
+        with torch.autocast('cuda', dtype=torch.bfloat16): loss=model(**batch)['loss'].item()
+        if valid:total+=loss
+    return scalar_mean(total,device)*world/len(dataset)
 
 
 def save_checkpoint(root, step, epoch, model, projector, optimizer, scheduler, tokenizer, processor, metadata):
@@ -75,6 +76,10 @@ def main():
     parser.add_argument('--resume', required=True)
     parser.add_argument('--microbatch', type=int, default=1)
     parser.add_argument('--profile-only', action='store_true')
+    parser.add_argument('--probe-every',type=int,default=100)
+    parser.add_argument('--grounding-every',type=int,default=300)
+    parser.add_argument('--stop-after-epoch',type=int,choices=[1,2],default=2,
+                        help='Stop at this epoch boundary without changing the original LR schedule')
     args = parser.parse_args()
     rank = int(os.environ['LOCAL_RANK']); world = int(os.environ['WORLD_SIZE'])
     assert world in [2, 4, 8] and 64 % (world * args.microbatch) == 0
@@ -119,7 +124,13 @@ def main():
     metadata.update(storage_provider='lambda', runtime={'torch': torch.__version__, 'cuda': torch.version.cuda},
         sharding='FSDP frozen decoder blocks; ignored replicated embeddings; DDP projector',
         microbatch_size=args.microbatch, world_size=world, resumed_from=str(checkpoint),
+        gpu=torch.cuda.get_device_name(rank),code_sha256=sha256(__file__),
+        model_source_sha256=sha256(Path('/opt/ripple/upstream/modeling_ricursive.py')),
+        sharding_source_sha256=sha256(Path(__file__).with_name('sharded_inkling.py')),
+        training_configuration={'checkpointing':True,'microbatch_size':args.microbatch,
+            'gradient_accumulation_steps':accumulation,'world_size':world,'global_batch':64,'mlp_chunk':1024},
         resume_note='Projector, Adam moments, scheduler and global step restored. GPU count/sample ordering and RNG change across providers.')
+    if (RUN/'sharded-profile.json').exists():metadata['profile']=json.loads((RUN/'sharded-profile.json').read_text())
     if rank == 0:
         (RUN / 'run_config.json').write_text(json.dumps(metadata, indent=2))
         (RUN / 'batch_contract.json').write_text(json.dumps({'global_batch': 64, 'max_steps': 3126,
@@ -154,13 +165,39 @@ def main():
         dist.destroy_process_group(); return
     train = LengthAwareDataset(Path(ROOT) / 'train.jsonl', tokenizer, processor, 1024)
     validation = LengthAwareDataset(Path(ROOT) / 'validation.jsonl', tokenizer, processor, 1024)
-    initial_loss = evaluate(model, validation, collator, device)
-    text_before = text_probe(model, tokenizer, device)
-    step = state['global_step']; initial_step = step; started = time.time()
     epoch_steps = math.ceil(len(train) / 64)
     assert epoch_steps * 2 == 3126
+    target_step = epoch_steps * args.stop_after_epoch
+    assert state['global_step'] < target_step, 'Checkpoint has already reached the requested epoch boundary'
+    metadata['requested_stop_epoch'] = args.stop_after_epoch
+    metadata['requested_stop_step'] = target_step
+    if rank == 0:
+        (RUN / 'run_config.json').write_text(json.dumps(metadata, indent=2))
+    initial_loss = evaluate(model, validation, collator, device)
+    from collections import defaultdict
+    buckets=defaultdict(list)
+    for index,row in enumerate(validation.rows):buckets[row['source']].append(index)
+    probe_indices=[]
+    for offset in range(max(map(len,buckets.values()))):
+        for source in sorted(buckets):
+            if offset<len(buckets[source]):probe_indices.append(buckets[source][offset])
+        if len(probe_indices)>=128:break
+    validation_probe=Subset(validation,probe_indices[:128])
+    initial_probe=evaluate(model,validation_probe,collator,device)
+    from .distributed_grounding import evaluate as grounding_probe
+    grounding_probe(model,projector,tokenizer,processor,device,RUN,state['global_step'])
+    if rank==0:
+        validation_record={'step':state['global_step'],'validation_loss':initial_loss,
+                           'probe_loss':initial_probe,'probe_indices':probe_indices[:128]}
+        (RUN/f'resume_validation_step-{state["global_step"]}.json').write_text(json.dumps(validation_record,indent=2))
+        if not (RUN/'initial_validation.json').exists():
+            (RUN/'initial_validation.json').write_text(json.dumps(validation_record,indent=2))
+        print(json.dumps({'resumed_step':state['global_step'],'initial_validation_loss':initial_loss,
+                         'initial_probe_loss':initial_probe}),flush=True)
+    text_before = text_probe(model, tokenizer, device)
+    step = state['global_step']; initial_step = step; started = time.time()
     last_loss = None
-    for epoch in range(step // epoch_steps, 2):
+    for epoch in range(step // epoch_steps, args.stop_after_epoch):
         completed = step - epoch * epoch_steps
         order = list(LengthGroupedSampler(batch_size=64, lengths=train.lengths,
                     generator=torch.Generator().manual_seed(42 + epoch)))
@@ -195,18 +232,37 @@ def main():
                 last_loss = scalar_mean(total_loss / count, device)
                 elapsed = time.time() - started
                 progress = {'status': 'training', 'step': step, 'max_steps': 3126, 'epoch': position,
+                    'requested_stop_step':target_step,'requested_stop_epoch':args.stop_after_epoch,
                     'loss': last_loss, 'grad_norm': norm, 'learning_rate': scheduler.get_last_lr()[0],
                     'samples_per_second': (step - initial_step) * 64 / elapsed,
-                    'estimated_remaining_seconds': (3126 - step) * elapsed / (step - initial_step)}
+                    'estimated_remaining_seconds': (target_step - step) * elapsed / (step - initial_step)}
                 if rank == 0:
                     (RUN / 'progress.json').write_text(json.dumps(progress, indent=2))
                     with (RUN / 'metrics.jsonl').open('a') as handle: handle.write(json.dumps(progress) + '\n')
                     print(json.dumps(progress), flush=True)
-            if step % 100 == 0 or step == 3126:
+            if step % 100 == 0 or step == target_step:
                 save_checkpoint(RUN, step, position, model, projector, optimizer, scheduler, tokenizer, processor, metadata)
+                if rank==0:
+                    try:
+                        from .backup_lambda import main as backup
+                        backup()
+                    except Exception as error:
+                        (RUN/'backup-warning.json').write_text(json.dumps({'step':step,'error':str(error)}))
+                        print(json.dumps({'backup_warning':str(error),'step':step}),flush=True)
+                dist.barrier()
+            if args.probe_every and step%args.probe_every==0:
+                probe_loss=evaluate(model,validation_probe,collator,device)
+                if rank==0:
+                    value={'step':step,'probe_loss':probe_loss,'initial_probe_loss':initial_probe,'samples':len(validation_probe)}
+                    with (RUN/'validation_probe.jsonl').open('a') as handle:handle.write(json.dumps(value)+'\n')
+                    print(json.dumps({'validation_probe':value}),flush=True)
+                model.train()
+            if (args.grounding_every and step%args.grounding_every==0) or step==target_step:
+                grounding_probe(model,projector,tokenizer,processor,device,RUN,step)
+                model.train()
         epoch_loss = evaluate(model, validation, collator, device)
         if rank == 0: print(json.dumps({'epoch': epoch + 1, 'validation_loss': epoch_loss}), flush=True)
-    assert step == 3126
+    assert step == target_step
     final_loss = epoch_loss
     text_after = text_probe(model, tokenizer, device)
     frozen_after = (fingerprint(model.llm), fingerprint(model.vision))
@@ -214,18 +270,24 @@ def main():
     passed = passed and torch.equal(text_before, text_after) and math.isfinite(final_loss)
     assert scalar_mean(float(passed), device) == 1., 'Frozen tower or text probe changed'
     if rank == 0:
-        shutil.copytree(RUN / 'checkpoint-3126', RUN / 'final')
-        shutil.copyfile(RUN / 'checkpoint-3126/trainer_state.json', RUN / 'trainer_state.json')
+        shutil.copytree(RUN / f'checkpoint-{target_step}', RUN / 'final')
+        shutil.copyfile(RUN / f'checkpoint-{target_step}/trainer_state.json', RUN / 'trainer_state.json')
         report = {'passed': True, 'vision_encoder': 'inkling2', 'samples': 100000,
             'trainable_parameters': 44838656, 'metadata': metadata, 'world_size': world,
             'gpu': torch.cuda.get_device_name(), 'initial_eval': {'initial_loss': initial_loss},
-            'final_eval': {'final_loss': final_loss}, 'train_metrics': {'epoch': 2., 'global_step': step},
+            'final_eval': {'final_loss': final_loss},
+            'train_metrics': {'epoch': float(args.stop_after_epoch), 'global_step': step},
+            'original_schedule_complete':step==3126,'requested_epochs_complete':True,
+            'requested_stop_epoch':args.stop_after_epoch,'original_planned_steps':3126,
             'training_seconds': time.time() - started, 'text_probe_max_abs_difference': 0.,
             'frozen_parameter_sentinels_unchanged': True, 'projector_changed': True,
             'gradient_audit': json.loads((RUN / 'gradient_audit.json').read_text()),
             'note': 'Mechanics audit; separate grounding checks measure visual accuracy.'}
         (RUN / 'report.json').write_text(json.dumps(report, indent=2))
-        (RUN / 'progress.json').write_text(json.dumps({'status': 'completed', 'step': step, 'max_steps': 3126}))
+        (RUN / 'progress.json').write_text(json.dumps({'status': 'completed_requested_epochs',
+            'step': step, 'max_steps': 3126,'epoch':float(args.stop_after_epoch),
+            'requested_stop_step':target_step,'original_schedule_complete':step==3126,
+            'validation_loss':final_loss}))
     dist.barrier(); dist.destroy_process_group()
 
 

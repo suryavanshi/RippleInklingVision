@@ -16,9 +16,14 @@ class PublicationTests(unittest.TestCase):
             run.mkdir(); model.mkdir()
             (run / 'report.json').write_text(json.dumps({'passed': False}))
             (model / 'EXPORT_COMPLETE.json').write_text('{}')
-            with patch('sys.argv', ['publish_hf', '--run', str(run), '--model', str(model)]), patch.object(publish_hf, 'HfApi') as api:
+            with patch('sys.argv', ['publish_hf', '--run', str(run), '--model', str(model),'--dry-run']), patch.object(publish_hf, 'HfApi') as api:
                 with self.assertRaises(AssertionError): publish_hf.main()
                 api.assert_not_called()
+
+    def test_upload_hold_prevents_all_hub_calls(self):
+        with patch('sys.argv',['publish_hf']), patch.dict('os.environ',{'RIPPLE_ALLOW_HF_UPLOAD':'0'}), patch.object(publish_hf,'HfApi') as api:
+            with self.assertRaisesRegex(RuntimeError,'on hold'):publish_hf.main()
+            api.assert_not_called()
 
     def test_model_card_contains_measured_scores_and_github_link(self):
         report = {'initial_eval': {'initial_loss': 2.5}, 'final_eval': {'final_loss': 1.25}}

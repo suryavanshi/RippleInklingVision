@@ -1,0 +1,9 @@
+{
+  "status": "not_started",
+  "provider": "modal",
+  "reason": "workspace_spend_limit",
+  "sample_count": 100,
+  "training_step": 700,
+  "gpu_allocated": false,
+  "fallback": "Lambda four-A100 inference-only evaluation"
+}
