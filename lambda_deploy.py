@@ -30,7 +30,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('action', choices=['setup', 'logs', 'status'])
     parser.add_argument('--instance-id')
-    parser.add_argument('--task',choices=['training','quick100','docvqa100'],default='training')
+    parser.add_argument('--task',choices=['training','quick100','docvqa100','docvqa8k'],default='training')
     parser.add_argument('--ssh-key', default='/Users/kb/.ssh/id_ed25519')
     parser.add_argument('--env-file', default=str(ROOT.parent.parent / '.env'))
     parser.add_argument('--modal-credentials', default=str(ROOT.parent.parent / 'modal.md'))

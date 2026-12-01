@@ -24,3 +24,14 @@ def score_answer(prediction,answers):
         distance=edit_distance(prediction,answer)/max(len(prediction),len(answer))
         similarities.append(1-distance if distance<.5 else 0.)
     return {'anls':max(similarities),'exact_match':prediction in references}
+
+
+def score_generation(prediction,answers):
+    """Extract the final answer without consulting references; keep raw scores too."""
+    from .evaluation import parse_answer
+    final=parse_answer(prediction)
+    raw=score_answer(prediction,answers)
+    return {'final_answer':final,'final_answer_missing':not bool(final),
+            'reasoning_present':'<think>' in prediction,
+            **score_answer(final or '',answers),
+            'raw_anls':raw['anls'],'raw_exact_match':raw['exact_match']}

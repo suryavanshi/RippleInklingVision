@@ -1,0 +1,31 @@
+{
+  "description": "Existing 64-token outputs rescored with the final-answer parser used in the 8K rerun; no inference or references used for parsing.",
+  "source_sha256": "dfc3e094982eff4aea3ecb996e4215e32cc843950cf2975e476a649b2fd1922f",
+  "max_new_tokens": 64,
+  "metrics": {
+    "image": {
+      "samples": 100,
+      "final_answer_anls": 14.595634920634922,
+      "final_answer_exact_match": 8,
+      "missing_final_answers": 0,
+      "raw_anls": 14.595634920634922,
+      "raw_exact_match": 8
+    },
+    "wrong_image": {
+      "samples": 100,
+      "final_answer_anls": 11.573809523809524,
+      "final_answer_exact_match": 7,
+      "missing_final_answers": 0,
+      "raw_anls": 11.573809523809524,
+      "raw_exact_match": 7
+    },
+    "text_only": {
+      "samples": 100,
+      "final_answer_anls": 0.0,
+      "final_answer_exact_match": 0,
+      "missing_final_answers": 98,
+      "raw_anls": 0.0,
+      "raw_exact_match": 0
+    }
+  }
+}

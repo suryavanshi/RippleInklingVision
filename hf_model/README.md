@@ -17,8 +17,9 @@ The checkpoint is backed up; these results do not imply a published HF model.
 
 The separate 100-question DocVQA validation diagnostic scored **14.60 ANLS**
 and **8/100 exact matches**, versus **11.57 ANLS / 7/100** with wrong documents.
-Document reading remains weak. The text-only control mostly exhausted the
-64-token budget on reasoning and is not a clean final-answer baseline.
+The text-only control mostly exhausted the 64-token budget on reasoning and
+is not a clean final-answer baseline. A rerun with an 8,192-token cap and
+reference-independent final-answer extraction is in progress.
 [DocVQA protocol, controls and reports](../README.md#docvqa-short-answer-evaluation).
 
 Source and training instructions:

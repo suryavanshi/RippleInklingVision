@@ -29,10 +29,19 @@ assert torch.cuda.device_count() in [2,4,8]
 print(json.dumps({'cuda_preflight':'passed','gpus':torch.cuda.device_count()}),flush=True)
 PY
 python -m unittest vision_tools.test_docvqa vision_tools.test_eval_backup -v
-python -m vision_tools.migrate_modal --docvqa-only
+python -m vision_tools.migrate_modal --docvqa-only --workers 8
 python -m vision_tools.prepare_docvqa
 task_model=$(python -c "import json; print(json.load(open('/work/lambda-migration.json'))['model'])")
 task_checkpoint=$(python -c "import json; print(json.load(open('/work/lambda-migration.json'))['checkpoint'])")
-timeout --signal=TERM --kill-after=90s 2h python -m vision_tools.evaluate_docvqa \
-  --model "$task_model" --checkpoint "$task_checkpoint" --batch-size 4 --max-new-tokens 64
+task_tokens=64
+task_timeout=2h
+task_name=rippleinkling-docvqa100-epoch1-v1
+if [ "${RIPPLE_LAMBDA_TASK:-docvqa100}" = docvqa8k ]; then
+  task_tokens=8192
+  task_timeout=8h
+  task_name=rippleinkling-docvqa100-epoch1-8k-v1
+fi
+timeout --signal=TERM --kill-after=90s "$task_timeout" python -m vision_tools.evaluate_docvqa \
+  --model "$task_model" --checkpoint "$task_checkpoint" --batch-size 4 \
+  --max-new-tokens "$task_tokens" --run "$task_name"
 echo 'DOCVQA100_COMPLETE: Hugging Face publication remains on hold.'

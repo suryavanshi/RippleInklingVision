@@ -1,0 +1,16 @@
+{
+  "status": "booting",
+  "request": {
+    "region_name": "us-southeast-1",
+    "instance_type_name": "gpu_2x_h100_sxm5",
+    "ssh_key_names": [
+      "mojo"
+    ],
+    "name": "ripple-inkling-docvqa8k-eval"
+  },
+  "hourly_usd": 9.58,
+  "requested_at": "2026-12-01T03:00:25.688464+00:00",
+  "instance_ids": [
+    "ab6eb663f3bb43049bc18adeae4a2bb4"
+  ]
+}

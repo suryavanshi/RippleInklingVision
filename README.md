@@ -118,7 +118,13 @@ and the saved projector matched exactly.
 
 ## DocVQA short-answer evaluation
 
-**Completed on the one-epoch checkpoint (step 1,563).**
+**8,192-token rerun underway** on the same 100 questions and one-epoch checkpoint.
+It keeps the image budget, prompts and greedy decoding fixed. The primary score
+uses the answer after completed reasoning and final-answer prefixes, without
+reference-dependent extraction. Raw-output scores are retained. Unfinished
+reasoning and truncated responses remain in the denominator.
+
+**Earlier 64-token diagnostic on the one-epoch checkpoint (step 1,563).**
 
 | Condition | ANLS (0–100) | Exact matches | 64-token limit hits |
 |---|---:|---:|---:|
@@ -126,7 +132,7 @@ and the saved projector matched exactly.
 | Wrong image | 11.57 | 7/100 | 0 |
 | Text only | 0.00 | 0/100 | 99 |
 
-Document reading remains weak. Correct images add **3.02 ANLS points** over
+Under the 64-token protocol, correct images add **3.02 ANLS points** over
 wrong documents (paired bootstrap 95% interval: +0.07 to +6.63 points), but
 only **one additional exact answer**. Seven of the eight exact answers are
 also correct with the wrong document. The text-only model spent its budget

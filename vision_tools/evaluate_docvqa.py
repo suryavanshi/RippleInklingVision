@@ -10,9 +10,10 @@ import numpy as np
 from PIL import Image
 import torch
 import transformers
+from transformers import StoppingCriteria,StoppingCriteriaList
 
 from .checkpoint_eval_model import load_checkpoint
-from .docvqa_metrics import score_answer
+from .docvqa_metrics import score_generation
 from .evaluation import paired_stats
 from .prepare_docvqa import ROOT
 from .reference_protocol import sha256
@@ -22,7 +23,23 @@ CONDITIONS=['image','wrong_image','text_only']
 EXPECTED_PROJECTOR='3886f0a8530c6a51733b51f748bd8c5ec6179c65958057f1a2a74916587c9a99'
 
 
-def generate_answers(model,processor,questions,images,max_new_tokens=64):
+class DecodeHeartbeat(StoppingCriteria):
+    """Report long decoding progress without changing any stopping decision."""
+    def __init__(self,prompt_length,callback):
+        self.prompt_length=prompt_length
+        self.callback=callback
+        self.last=0.
+
+    def __call__(self,input_ids,scores,**kwargs):
+        count=input_ids.shape[1]-self.prompt_length
+        now=time.monotonic()
+        if now-self.last>=30:
+            self.callback(count)
+            self.last=now
+        return torch.zeros(input_ids.shape[0],dtype=torch.bool,device=input_ids.device)
+
+
+def generate_answers(model,processor,questions,images,max_new_tokens=64,progress=None):
     # Reference answers never enter this function or the model prompt.
     assert len(questions)==len(images)
     messages=[]
@@ -36,8 +53,9 @@ def generate_answers(model,processor,questions,images,max_new_tokens=64):
     inputs=processor(text=prompts,images=pictures or None,return_tensors='pt')
     device=model.get_input_embeddings().weight.device
     inputs=inputs.to(device)
+    criteria=StoppingCriteriaList([DecodeHeartbeat(inputs['input_ids'].shape[1],progress)]) if progress else None
     output=model.generate(**inputs,max_new_tokens=max_new_tokens,do_sample=False,
-        num_beams=1,use_cache=True,
+        num_beams=1,use_cache=True,stopping_criteria=criteria,
         eos_token_id=processor.tokenizer.eos_token_id,pad_token_id=processor.tokenizer.pad_token_id)
     new=output[:,inputs['input_ids'].shape[1]:].tolist()
     result=[]
@@ -58,6 +76,9 @@ def summarize(records):
         'exact_match':100*float(np.mean([r['exact_match'] for r in records])),
         'mean_generated_tokens':float(np.mean([r['generated_tokens'] for r in records])),
         'hit_token_limit':sum(r['hit_token_limit'] for r in records),
+        'missing_final_answers':sum(r['final_answer_missing'] for r in records),
+        'raw_anls':100*float(np.mean([r['raw_anls'] for r in records])),
+        'raw_exact_match':100*float(np.mean([r['raw_exact_match'] for r in records])),
         'empty_predictions':sum(not r['prediction'] for r in records)}
 
 
@@ -70,13 +91,14 @@ def main():
     parser.add_argument('--run',default='rippleinkling-docvqa100-epoch1-v1')
     args=parser.parse_args()
     started=time.time()
-    assert args.batch_size>0 and args.max_new_tokens==64
+    assert args.batch_size>0 and 1<=args.max_new_tokens<=8192
     checkpoint=Path(args.checkpoint)
     state=json.loads((checkpoint/'trainer_state.json').read_text())
     assert state['global_step']==1563 and state['epoch']==1.
     assert sha256(checkpoint/'projector.safetensors')==EXPECTED_PROJECTOR
     data=json.loads((ROOT/'manifest.json').read_text())
     assert sha256(ROOT/'examples.jsonl')==data['examples_sha256']
+    assert data['examples_sha256']=='38817b285b9c09b61973762f508ab9b73bc0eca424a10a0542d38c47e85a0379'
     rows=[json.loads(line) for line in (ROOT/'examples.jsonl').read_text().splitlines()]
     assert len(rows)==100 and len({r['image_sha256'] for r in rows})==100
     pictures=[]
@@ -89,13 +111,16 @@ def main():
     (output/'subset.jsonl').write_text((ROOT/'examples.jsonl').read_text())
     model,processor,checkpoint_info=load_checkpoint(args.model,checkpoint,torch.device('cuda',0),True)
     assert processor.tokenizer.eos_token_id==100265
+    assert model.config.max_position_embeddings >= args.max_new_tokens+1400
     assert all(str(d) not in ['cpu','disk'] for d in model.hf_device_map.values())
     before=fingerprint(model)
     protocol={'metric':'ANLS and exact match, both 0–100',
         'normalization':'Lowercase and collapse whitespace; preserve punctuation and numeric formatting.',
         'anls':'Max over all references of 1-normalized_edit_distance if distance<0.5, else 0.',
-        'prompt_suffix':'\nGive a brief answer.','generation':'Greedy, KV cache, 64-token cap; no reference-answer prefill.',
-        'max_new_tokens':64,'conditions':CONDITIONS,'batch_size':args.batch_size,
+        'answer_extraction':'Remove completed <think> blocks, then final/answer prefixes; unfinished reasoning has no final answer. No references used for parsing.',
+        'prompt_suffix':'\nGive a brief answer.',
+        'generation':f'Greedy, KV cache, {args.max_new_tokens}-token cap; no reference-answer prefill.',
+        'max_new_tokens':args.max_new_tokens,'conditions':CONDITIONS,'batch_size':args.batch_size,
         'image_token_budget':processor.image_processor.max_image_tokens,
         'max_long_side':processor.image_processor.max_long_side,
         'wrong_image':'Next selected distinct image, resized to original dimensions; references remain unchanged.'}
@@ -123,13 +148,20 @@ def main():
                     elif condition=='wrong_image':picture=pictures[(index+1)%100].resize(picture.size,Image.Resampling.BICUBIC)
                     images.append(picture)
                 batch_started=time.time()
+                def heartbeat(tokens):
+                    value={'status':'decoding','condition':condition,'completed':len(saved),'total':300,
+                        'current_indices':indices,'tokens_in_current_batch':tokens,'max_new_tokens':args.max_new_tokens,
+                        'batch_seconds':time.time()-batch_started,'elapsed_seconds':time.time()-started}
+                    (output/'decode_progress.json').write_text(json.dumps(value,indent=2))
+                    print(json.dumps(value),flush=True)
                 with torch.autocast('cuda',dtype=torch.bfloat16):
-                    answers=generate_answers(model,processor,[rows[i]['question'] for i in indices],images,64)
+                    answers=generate_answers(model,processor,[rows[i]['question'] for i in indices],images,
+                        args.max_new_tokens,heartbeat if args.max_new_tokens>64 else None)
                 for index,answer in zip(indices,answers):
                     row=rows[index]
                     record={'index':index,'question_id':row['question_id'],'question':row['question'],
                         'reference_answers':row['answers'],'condition':condition,'image_sha256':row['image_sha256'],
-                        **answer,**score_answer(answer['prediction'],row['answers'])}
+                        **answer,**score_generation(answer['prediction'],row['answers'])}
                     saved.append(record);writer.write(json.dumps(record)+'\n')
                 writer.flush()
                 progress={'status':'evaluating','condition':condition,'completed':len(saved),'total':300,
@@ -137,6 +169,14 @@ def main():
                     'condition_metrics':summarize([r for r in saved if r['condition']==condition])}
                 (output/'progress.json').write_text(json.dumps(progress,indent=2))
                 print(json.dumps(progress),flush=True)
+                # An 8K continuation can run for much longer than the short-answer
+                # check. Preserve completed batches without launching cloud compute.
+                if args.max_new_tokens>64 and len(saved)%20==0:
+                    try:
+                        from .backup_lambda import main as backup
+                        backup()
+                    except Exception as error:
+                        print(json.dumps({'backup_warning':str(error)}),flush=True)
     assert len(saved)==300
     assert sha256(checkpoint/'projector.safetensors')==EXPECTED_PROJECTOR
     assert fingerprint(model)==before
@@ -159,7 +199,7 @@ def main():
         'gpu':torch.cuda.get_device_name(),'gpu_count':torch.cuda.device_count(),
         'runtime':{'torch':torch.__version__,'transformers':transformers.__version__},
         'peak_gpu_gib':[torch.cuda.max_memory_allocated(i)/2**30 for i in range(torch.cuda.device_count())],
-        'limitations':data['limitations']+['Generation capped at 64 tokens; capped outputs remain in the denominator.',
+        'limitations':data['limitations']+[f'Generation capped at {args.max_new_tokens} tokens; capped outputs and missing final answers remain in the denominator.',
             'Wrong documents can contain coincidentally matching answers. No external OCR text is supplied.']}
     (output/'report.json').write_text(json.dumps(report,indent=2))
     lines=['# DocVQA: one-epoch RippleInkling checkpoint','','100 official-validation questions on distinct images.','',
