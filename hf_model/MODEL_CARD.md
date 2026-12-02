@@ -108,8 +108,8 @@ deduplication and protected-evaluation exclusions are applied.
 |---|---:|
 {{DATA_SOURCES}}
 
-The recipe uses two epochs, nominal global batch 64, AdamW, peak learning rate
-5e-4, cosine decay, 3% warmup and gradient clipping at 1. Prompt, image and
+Training uses nominal global batch 64, AdamW, peak learning rate
+5e-4, cosine decay, 94 warmup steps and gradient clipping at 1. Prompt, image and
 padding labels are masked. Loss projects only supervised causal answer
 positions into the vocabulary. The frozen decoder propagates input gradients
 to the projector; only the frozen ViT executes without autograd.
@@ -118,7 +118,7 @@ Training resumes the intact step-700 alignment checkpoint on Lambda. FSDP
 shards the frozen language decoder across GPUs; DDP synchronizes the small
 projector. The preserved Adam moments and learning-rate schedule are restored.
 GPU count, data ordering and RNG differ across providers, so this is not a
-bitwise continuation. The total two-epoch schedule is 3,126 optimizer steps.
+bitwise continuation.
 
 {{TRAINING_STATUS}}
 

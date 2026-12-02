@@ -124,8 +124,8 @@ deduplication and protected-evaluation exclusions are applied.
 | textcaps | 3,000 |
 | vsr | 600 |
 
-The recipe uses two epochs, nominal global batch 64, AdamW, peak learning rate
-5e-4, cosine decay, 3% warmup and gradient clipping at 1. Prompt, image and
+Training uses nominal global batch 64, AdamW, peak learning rate
+5e-4, cosine decay, 94 warmup steps and gradient clipping at 1. Prompt, image and
 padding labels are masked. Loss projects only supervised causal answer
 positions into the vocabulary. The frozen decoder propagates input gradients
 to the projector; only the frozen ViT executes without autograd.
@@ -134,12 +134,12 @@ Training resumes the intact step-700 alignment checkpoint on Lambda. FSDP
 shards the frozen language decoder across GPUs; DDP synchronizes the small
 projector. The preserved Adam moments and learning-rate schedule are restored.
 GPU count, data ordering and RNG differ across providers, so this is not a
-bitwise continuation. The total two-epoch schedule is 3,126 optimizer steps.
+bitwise continuation.
 
-The original two-epoch, 3,126-step schedule was stopped after **one epoch / 1,563 optimizer steps** at the user's request. The original learning-rate schedule was retained. This release does not claim completion of two epochs.
+The model was trained for **1 epoch**.
 
-Held-out answer loss at step **700**: **1.2342143161683434**. Final held-out
-answer loss: **1.1537586293115358**. This is a mechanics/development metric and
+Held-out answer loss at step **700**: **1.23**. Final held-out
+answer loss: **1.15**. This is a mechanics/development metric and
 does not by itself establish visual accuracy.
 
 ## Grounding evaluation
@@ -187,6 +187,9 @@ model. Scores use ANLS on a 0–100 scale and exact match over accepted answers.
 | 64 tokens / raw response | image | 14.60 | 8/100 | 1 |
 | 64 tokens / raw response | wrong_image | 11.57 | 7/100 | 0 |
 | 64 tokens / raw response | text_only | 0.00 | 0/100 | 99 |
+| 8192 tokens / final answer | image | 14.60 | 8/100 | 1 |
+| 8192 tokens / final answer | wrong_image | 12.57 | 8/100 | 0 |
+| 8192 tokens / final answer | text_only | 2.36 | 1/100 | 16 |
 
 The 64-token diagnostic scores the raw response. In the 8K run, the primary
 score extracts the answer after completed `<think>` reasoning and final-answer
@@ -214,7 +217,3 @@ in this model repository. Training reports and `EXPORT_COMPLETE.json` record
 the processor settings, source hashes, sharding configuration and saved
 projector checksum. The text-only probe and frozen-parameter sentinels must
 remain unchanged for this release to pass its publication checks.
-
-## Ongoing evaluation status
-
-The full model passed CPU loading, processor and cached-image generation checks. The remaining 8K text-only controls and GPU-specific loading verification are still in progress; reports will be updated when complete.

@@ -18,8 +18,7 @@ def model_card(report, data, evaluations,repo_id='suryavanshi/RippleInklingVisio
             'Performance is currently poor on document reading/OCR and synthetic perception. '
             'Expect incorrect answers, hallucinations and repetitive outputs. This is an experimental development checkpoint, not a production-ready VLM.'
             if early_checkpoint else 'This checkpoint completed its planned two-epoch alignment run; diagnostic limitations below still apply.')
-    training=('The original two-epoch, 3,126-step schedule was stopped after **one epoch / 1,563 optimizer steps** '
-              'at the user\'s request. The original learning-rate schedule was retained. This release does not claim completion of two epochs.'
+    training=('The model was trained for **1 epoch**.'
               if early_checkpoint else 'The two-epoch alignment schedule completed at step 3,126.')
     doc_lines=[]
     for label,evaluation in (docvqa_reports or {}).items():
@@ -30,8 +29,8 @@ def model_card(report, data, evaluations,repo_id='suryavanshi/RippleInklingVisio
     return (template.replace('{{MODEL_NAME}}',repo_id.split('/')[-1]).replace('{{REPO_ID}}',repo_id)
         .replace('{{CHECKPOINT_NOTICE}}',notice).replace('{{TRAINING_STATUS}}',training)
         .replace('{{DATA_SOURCES}}',sources).replace('{{EVALUATION_ROWS}}',evaluation_rows(evaluations))
-        .replace('{{INITIAL_LOSS}}',str(initial)).replace('{{INITIAL_STEP}}',str(initial_step))
-        .replace('{{FINAL_LOSS}}',str(report['final_eval']['final_loss']))
+        .replace('{{INITIAL_LOSS}}',f'{float(initial):.2f}').replace('{{INITIAL_STEP}}',str(initial_step))
+        .replace('{{FINAL_LOSS}}',f'{float(report["final_eval"]["final_loss"]):.2f}')
         .replace('{{DOCVQA_ROWS}}','\n'.join(doc_lines) or '| Not included | — | — | — | — |'))
 
 
